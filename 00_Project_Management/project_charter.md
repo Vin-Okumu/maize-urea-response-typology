@@ -1,0 +1,197 @@
+<h1 align="center">Project charter</h1>
+
+**Project:** Who responds to Urea? Field typology and targeted fertilizer advice for maize in Rwanda  
+**Repository:** `maize-urea-response-typology` (follow-up to [`maize-yield-optimization`](https://github.com/Vin-Okumu/maize-yield-optimization))  
+**Client:** Evergreen, Global Research & Development (R&D)  
+**Analyst:** Vincent Okumu  
+**Version:** 1.0 (draft) · November 2026  
+**Status:** Scoping, awaiting R&D lead approval
+
+---
+
+## 1. Background
+
+Evergreen ran an on-farm Urea trial over three seasons (21A, 22A and 22B). Each farmer split one maize field into four plots, and each plot got one of four Urea rate-and-timing treatments (A to D, section 5). The first project, `maize-yield-optimization`, found:
+
+* **100 kg/ha of Urea, all at V6 (treatment D)** gave the most maize: **+0.55 t/ha (95% CI 0.34 to 0.75)** over the current 50 kg/ha at V6.
+* D ranked first in all four mega-environments, so Evergreen now gives **one recommendation everywhere**.
+* It paid: every franc spent on the extra Urea returned **3.4 francs** of maize at 2022 prices.
+
+That recommendation is sound on average. But the first project also left three questions open:
+
+1. **Response may not be the same everywhere.** The treatment × mega-environment interaction was borderline (likelihood-ratio test, p = 0.08). In Transitional fields, the V6 + V10 split ranked above D, with very wide confidence intervals (64 fields).
+2. **Mega-environment is a coarse grouping.** It was fixed when the trial was designed. No one has checked whether the fields fall into more useful groups based on what can be seen on the farm: altitude, soil, slope and the farmer's own fertility rating.
+3. **Predicting yield level did not work** (R² ≈ 0.03 on unseen fields). Predicting a field's *response to Urea* is a different target, and the one that matters for advice.
+
+## 2. Problem statement
+
+Evergreen gives the same Urea advice to every farmer. If some types of field gain little from the extra 50 kg/ha, those farmers pay for fertilizer that doesn't pay back. If other types gain much more, they are the best targets for limited subsidy and extension time. Evergreen can't see either case today, because its farmers are grouped only by mega-environment.
+
+This project will find out whether the trial fields fall into distinct, recognisable types. It will test whether those types respond differently to Urea, and whether advice targeted by field type would earn farmers more than one rule for everyone.
+
+## 3. Objectives
+
+| # | Objective | Executive question | Success measure |
+|---|---|---|---|
+| **1** | **Build a field typology:** group the trial fields by altitude, soil, slope, agro-zone and fertility rating, and compare the groups with the existing mega-environments | *"Are our farms really divided the way our mega-environments say, or is there a better way to group them?"* | 3–6 field types that are stable (bootstrap Jaccard ≥ 0.75), each describable in one plain sentence, with their overlap with mega-environment measured (ARI) |
+| **2** | **Measure Urea response by field type and by field,** and find where the extra Urea is wasted or under-used | *"Where is '100 kg at V6' wasting farmers' money, and where could it earn more?"* | Gain over the baseline (D, C and B vs. A) for each field type, with 95% CIs and Holm-corrected tests; a formal test of whether field type explains the variation in response better than mega-environment; field-level response estimates whose method is proven on data with a known answer |
+| **3** | **Test whether targeted advice pays, and make it usable in the field** | *"If we target advice by field type, do farmers earn more, and can extension officers apply it?"* | Net benefit and value-cost ratio of a targeted rule vs. one rule for everyone, with uncertainty; a field-type classifier that uses on-farm observations only; an updated offline decision tool; a list of field types that need more trials |
+
+### Questions each objective answers
+
+**Objective 1: Field typology**
+* Which combinations of altitude, soil, slope and landscape position occur together in Evergreen's network?
+* Are the types stable when the data is resampled, and when 22B fields are assigned using types learned from 21A + 22A?
+* Do the types just rename the mega-environments, or do they cut across them?
+* Does the farmer's fertility rating (`fert_rank`) carry information, judged against measured pH, SoilGrids soil properties and the types themselves?
+
+**Objective 2: Response to Urea**
+* Does the yield gain from D (and C, B) over A differ between field types?
+* Which field characteristics best explain why some fields respond strongly and others barely respond?
+* Can the method detect differences in response when they exist? This is checked by injecting a known pattern into the synthetic data (see section 9, assumption 5).
+
+**Objective 3: Targeting and use**
+* For each field type, what is the chance that the extra Urea gives a value-cost ratio below 2?
+* How much more, if anything, would a targeted rule earn per hectare than "D everywhere", across price scenarios?
+* Can an extension officer assign a new field to a type in about five minutes, with no lab test, even when some survey answers are missing?
+* Which field types are too thinly sampled to advise on, and where should the next trials be placed?
+
+## 4. Scope
+
+**In scope**
+
+* Reuse the cleaned, flagged, combined dataset from `maize-yield-optimization` (one row per plot), plus the optional CHIRPS and SoilGrids data
+* Feature design for clustering mixed numeric and categorical field data, including how to handle variables missing by season
+* Unsupervised clustering, cluster validation and stability analysis
+* Mixed-effects models with a field type × treatment interaction
+* Field-level treatment-effect modelling (causal ML) and a known-truth simulation check
+* Partial-budget economics by field type, and policy comparison (uniform vs. targeted)
+* A field-type classifier, an updated offline decision tool, an analysis report and a client deck
+
+**Out of scope**
+
+* Collecting new field data or running new trials (objective 3 only *recommends* trial locations)
+* Rates or timings other than the four tested treatments; fertilizers other than Urea and DAP
+* Labour, transport and risk-preference costs (a partial budget, as in project 1)
+* Deploying the tool on Evergreen's systems
+* Redoing project 1's audit, cleaning or overall treatment-effect analysis
+
+## 5. Data
+
+### Inputs
+
+| Source | Content | Records* |
+|---|---|---:|
+| `combined_dataset.csv` (from project 1) | One row per plot: treatment, inputs, dates, yield, field attributes, quality flags | 1,590 plots |
+| Field attributes | Location, `meg_env`, `agzone`, `alt_clean`, `slope`, `slope_pos`, `landscape_pos`, `soil_color`, `soil_depth`, `rockness`, `fert_rank` | 397 field-seasons |
+| Soil (optional) | Measured pH on about 43% of plots; SoilGrids N, organic C, sand, clay, pH for all fields | 685 measured plots |
+| Rainfall (optional) | CHIRPS rainfall from planting to silking | all plots |
+
+<sub>*Counts for the synthetic dataset published in the project 1 repository, which mirrors the structure of the confidential trial data. Fields per mega-environment: Highlands 142, Low-Mid-Dry 114, Low-Mid-Wet 77, Transitional 64.</sub>
+
+### Treatments
+
+| Code | Urea rate | Timing |
+|---|---:|---|
+| A | 50 kg/ha | All at V6 (current practice, baseline) |
+| B | 100 kg/ha | Half at planting, half at V6 |
+| C | 100 kg/ha | Half at V6, half at V10 |
+| D | 100 kg/ha | All at V6 (project 1 recommendation) |
+
+All plots also received DAP at 100 kg/ha at planting.
+
+### Data readiness issues that shape the design
+
+| Issue | Effect on this project | Planned handling |
+|---|---|---|
+| **No field appears in more than one season** (397 unique fields) | Each field's response rests on one plot-vs-plot difference, so it is noisy | Estimate response by pooling fields within each type; report field-level estimates only with their uncertainty |
+| **`slope_pos`, `soil_depth`, `rockness` missing in all of 22B** and about 40% of 22A | Clustering on them would drop or distort about 40% of the fields (154 of 397) | Two feature sets: a *core* set collected every season, and an *extended* set used as a sensitivity check (decision D1) |
+| **`fert_rank` is imbalanced** (325 medium, 62 high, 10 less-than-medium) | "Low fertility" can't form a group of its own | Merge into "medium or lower" vs. "high"; test whether including the rating changes the types |
+| **Rare soil colours** (black_more 3, grey 8, yellowish 9) | Tiny categories distort distance measures | Merge them on agronomic grounds, with agronomist sign-off |
+| **Agro-zone is nested in mega-environment** (Transitional spans four agro-zones) | Clustering may simply rebuild mega-environment | Run the typology with and without `agzone`; report ARI against `meg_env` |
+| **Altitudes below 900 m are GPS errors** (3 fields) | Distort the altitude scale | Use `alt_clean`; impute from district/cell averages with a missingness flag |
+| **One 55 t/ha yield entry error** | Inflates the response for one field | Keep it, flag it, and report every key result with and without it (as in project 1) |
+
+## 6. Stakeholders
+
+| Stakeholder | Interest | Role (RACI) |
+|---|---|---|
+| Evergreen R&D lead | Whether targeted advice is worth the added complexity | **A**ccountable, approves findings and the targeting decision |
+| Data analyst (Vincent Okumu) | Delivers the analysis | **R**esponsible |
+| Agronomists | Do the field types make agronomic sense; category merges | **C**onsulted |
+| Field / M&E team | Which variables can be collected reliably every season | **C**onsulted |
+| Extension officers | A field-type check they can do on the spot | **C**onsulted on usability, **I**nformed of results |
+| Programme / finance leads | Where subsidised Urea gives the best return | **I**nformed |
+| Farmers | Advice that fits their field and pays back | Ultimate beneficiaries |
+
+## 7. Deliverables
+
+| # | Deliverable | Planned location |
+|---|---|---|
+| 1 | Field-type assignments and profiles (one row per field) | `01_Data/processed/field_typology.csv` *(generated, git-ignored)* |
+| 2 | Cluster validation and stability report | `03_Report/tables/`, `03_Report/figures/` |
+| 3 | Urea response by field type, with CIs, and the field type vs. mega-environment test | `03_Report/tables/response_by_type.csv` |
+| 4 | Field-level response model, drivers and known-truth simulation results | Notebook 05, `03_Report/figures/` |
+| 5 | Targeting economics: uniform vs. targeted policy | `03_Report/tables/policy_comparison.csv` |
+| 6 | Field-type classifier and updated decision tool | `src/`, `03_Report/decision_tool/index.html` |
+| 7 | Trial-placement recommendations | `03_Report/analysis_report.md` |
+| 8 | Analysis report and client deck | `03_Report/analysis_report.md`, `03_Report/reports/` |
+| 9 | Reproducible pipeline and tests on synthetic data | `run_pipeline.py`, `tests/` |
+
+## 8. Approach and milestones
+
+| Phase | Objective | Milestone | Main methods | Notebook |
+|---|---|---|---|---|
+| 1. Prepare | 1 | Field-level feature table with core and extended feature sets; merges agreed | Feature design, missingness profiling | 01 |
+| 2. Group | 1 | Candidate typologies compared | Gower distance + k-prototypes / PAM; FAMD + HDBSCAN; silhouette, gap statistic | 02 |
+| 3. Validate | 1 | Final typology chosen and profiled | Bootstrap Jaccard stability; season hold-out (train on 21A + 22A, assign 22B); ARI vs. `meg_env`; `fert_rank` check | 03 |
+| 4. Estimate by type | 2 | Gain over baseline per field type, with CIs | Mixed model (field type × treatment, field random effect); Holm correction; LR test of field type vs. mega-environment as moderator | 04 |
+| 5. Estimate by field | 2 | Strong- and weak-responder profiles; method validated | Within-field paired differences; causal forest / DR-learner; SHAP; Qini curves; known-truth simulation | 05 |
+| 6. Targeting economics | 3 | Uniform vs. targeted policy compared | Bootstrap VCR by type; policy trees; price scenarios | 06 |
+| 7. Advise | 3 | Classifier, decision tool, trial plan, report and deck | Shallow decision tree vs. gradient boosting, grouped CV, missing-answer robustness | 07 |
+
+**Gate after phase 3:** if no stable typology emerges (Jaccard < 0.6 for every candidate), objective 2 continues using mega-environment and the measured field variables directly. The report will state that clustering did not add value.
+
+## 9. Assumptions
+
+1. **Project 1's cleaning holds.** The combined dataset, flags and treatment coding from `maize-yield-optimization` are used as they are.
+2. **Field attributes describe the whole field.** Each field's four plots share its altitude, soil and slope values, so field type is assigned per field, not per plot.
+3. **Treatments were randomised within fields.** Comparing plots within one field estimates the treatment effect without bias from field conditions. Differences between fields in that effect are therefore interpreted as differences in response.
+4. **Visual soil and slope observations are consistent enough to group on.** They were recorded by different enumerators across seasons. The agronomists will be asked to confirm the category merges.
+5. **The synthetic yields contain no field-level response pattern.** In the synthetic data, yields were simulated from mega-environment, season, treatment and field effects only. On this sample, a finding of "no difference by field type" is expected and correct. A copy with an injected, known response pattern is used to show the method finds real differences when they exist. Results on the real trial data may differ.
+6. **Prices.** The economics reuses project 1's 2022 and 2026 Rwandan price scenarios (subsidised and unsubsidised Urea), and the tool accepts user-entered prices.
+
+## 10. Constraints and risks
+
+| Risk / constraint | Impact | Mitigation |
+|---|---|---|
+| Trial data is confidential | Can't be published or sent to external services | Same setup as project 1: raw data git-ignored, a synthetic sample published, coordinates rounded to ~1 km on maps |
+| Clusters just reproduce mega-environment | Typology adds nothing new | Measure the overlap (ARI); run without `agzone`; report honestly if overlap is high |
+| Unstable clusters | Advice built on groups that won't recur next season | Bootstrap and season hold-out checks; phase 3 gate |
+| Single-plot response per field is noisy | Field-level estimates could overstate differences | Pool by type; honest intervals; known-truth simulation; avoid advice for individual fields |
+| Small field types (< 30 fields) | Wide intervals; no usable advice | Minimum type size when choosing the typology; flag as a priority for new trials |
+| Variables missing by season | Bias towards seasons with full data | Core vs. extended feature sets; sensitivity analysis |
+| Testing many types and treatments | False positives | Holm correction; a pre-specified main test (field type × treatment interaction) |
+| Targeted advice is too complex to apply in the field | Low uptake | Classifier limited to on-farm observations; shallow-tree option; usability review with extension officers |
+
+## 11. Decision points and open items
+
+| # | Item | Owner | When |
+|---|---|---|---|
+| D1 | Cluster on the core feature set (all seasons) or the extended set (more detail, fewer fields)? | Analyst, agronomists | End of phase 1 |
+| D2 | Approve category merges for `soil_color` and `fert_rank` | Agronomists | End of phase 1 |
+| D3 | Include `agzone` in clustering, or keep it only for comparison? | Analyst, R&D lead | Phase 2 |
+| D4 | What extra gain makes targeted advice worth the added complexity? (proposed: ≥ 10% higher net benefit, or a VCR below 2 for some type under the uniform rule) | R&D lead | Before phase 6 |
+| O1 | Confirm which field variables enumerators can reliably collect every season | Field / M&E team | Phase 1 |
+| O2 | Run CHIRPS and SoilGrids enrichment on the real data (carried over from project 1) | Analyst | Phase 1 |
+
+## 12. Approval
+
+| Role | Name | Date |
+|---|---|---|
+| R&D lead, Evergreen | | |
+| Analyst | Vincent Okumu | |
+
+---
+
+<sub>**Use of AI tools.** Claude (Anthropic) was used to help scope objectives and draft this charter. All analytical choices will be checked by the analyst.</sub>
