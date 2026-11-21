@@ -194,4 +194,4 @@ All plots also received DAP at 100 kg/ha at planting.
 
 ---
 
-<sub>**Use of AI tools.** Claude (Anthropic) was used to help scope objectives and draft this charter. All analytical choices will be checked by the analyst.</sub>
+
