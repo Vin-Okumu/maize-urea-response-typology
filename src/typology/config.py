@@ -54,10 +54,53 @@ COMPARISON_LABELS = ["meg_env", "agzone"]
 
 FIELD_ID = "field_season_id"
 FIELD_COLUMNS = (
-    ["block_id", "season", "district", "meg_env", AGZONE]
+    ["block_id", "season", "district", "cell", "meg_env", AGZONE]
     + CORE_NUMERIC + CORE_CATEGORICAL + EXTENDED_CATEGORICAL
-    + ["flag_implausible_altitude"]
+    + ["alt", "flag_implausible_altitude"]
 )
+
+# --------------------------------------------------------------------------- notebook 01 rules
+# Fixed before looking at the data (agreed with the analyst before notebook 01 was run).
+RARE_SHARE = 0.05            # a level is rare if it has < 5% of fields with a value ...
+RARE_MIN_FIELDS = 20         # ... or fewer than 20 fields
+EXTENDED_MIN_SHARE = 0.80    # D1: extended set is the main set only if it keeps >= 80% of fields
+                             #     and has complete fields in every season
+AGZONE_MAX_ARI = 0.50        # D3: agro-zone is left out of clustering if ARI with meg_env >= 0.5
+
+# Agronomic families. If any level in a family is rare, the whole family is merged into one
+# level. A family still rare after merging is kept and referred to the agronomists (D2).
+CATEGORY_FAMILIES = {
+    "soil_color": {
+        "black": ["black_less", "black_more"],
+        "red": ["red_less", "red_more"],
+        "brown_grey_yellow": ["brown", "grey", "yellowish"],
+    },
+    "fert_rank": {
+        "medium_or_lower": ["less_than_medium", "medium"],
+        "high": ["high"],
+    },
+    "landscape_pos": {
+        "hills_terraces": ["Hills", "Radical_terraces"],
+        "valley": ["Valley"],
+    },
+    "slope_pos": {
+        "upper": ["Summit", "Shoulder"],
+        "mid": ["Backslope"],
+        "lower": ["Footslope", "Valley"],
+        "flat": ["Flat"],
+    },
+    "rockness": {
+        "no_rocks": ["no_rocks"],
+        "rocky": ["less_rocky", "much_small_sized_rocks"],
+    },
+    "soil_depth": {
+        "shallow": ["shallow"],
+        "deep": ["deep"],
+    },
+}
+# Fertility rating is ordered (lowest first); merged levels keep the order.
+FERT_RANK_ORDER = ["less_than_medium", "medium", "high"]
+FERT_RANK_MERGED_ORDER = ["medium_or_lower", "high"]
 
 # --------------------------------------------------------------------------- charter thresholds
 N_TYPES_RANGE = (3, 6)          # objective 1 success measure

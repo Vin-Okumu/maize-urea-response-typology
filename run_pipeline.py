@@ -56,6 +56,19 @@ def main() -> None:
     responses.to_csv(out.processed / "field_response.csv", index=False)
     step(f"1. Prepare: {len(fields)} field-seasons, {len(responses)} with treatment yields")
 
+    # 1b. Feature design (notebook 01) -------------------------------------------------
+    from typology import typology as ty
+
+    coverage = ty.feature_coverage(fields)
+    d1 = ty.choose_feature_set(coverage)
+    merges = ty.propose_merges(ty.category_frequencies(fields))
+    overlap = ty.agzone_overlap(fields)
+    fields = ty.fill_altitude(fields)
+    for name in ("core", "extended"):
+        ty.feature_matrix(fields, merges, name, include_agzone=overlap["include_agzone"]).to_csv(
+            out.processed / f"field_features_{name}.csv", index=False)
+    step(f"1b. Features: main set '{d1['main_feature_set']}', agro-zone included: {overlap['include_agzone']}")
+
     for name, source in PLANNED_STEPS:
         step(f"{name}: not built yet ({source})")
 

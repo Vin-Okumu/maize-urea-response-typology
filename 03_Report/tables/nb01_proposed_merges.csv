@@ -1,0 +1,25 @@
+variable,level,fields,rare,family,merged,merged_level,merged_level_fields,still_rare,action
+soil_color,black_less,122,False,black,True,black,125,False,merge into family
+soil_color,black_more,3,True,black,True,black,125,False,merge into family
+soil_color,red_less,208,False,red,False,red_less,208,False,keep
+soil_color,red_more,29,False,red,False,red_more,29,False,keep
+soil_color,brown,18,True,brown_grey_yellow,True,brown_grey_yellow,35,False,merge into family
+soil_color,grey,8,True,brown_grey_yellow,True,brown_grey_yellow,35,False,merge into family
+soil_color,yellowish,9,True,brown_grey_yellow,True,brown_grey_yellow,35,False,merge into family
+fert_rank,less_than_medium,10,True,medium_or_lower,True,medium_or_lower,335,False,merge into family
+fert_rank,medium,325,False,medium_or_lower,True,medium_or_lower,335,False,merge into family
+fert_rank,high,62,False,high,False,high,62,False,keep
+landscape_pos,Hills,332,False,hills_terraces,True,hills_terraces,348,False,merge into family
+landscape_pos,Radical_terraces,16,True,hills_terraces,True,hills_terraces,348,False,merge into family
+landscape_pos,Valley,49,False,valley,False,Valley,49,False,keep
+slope_pos,Summit,5,True,upper,True,upper,33,False,merge into family
+slope_pos,Shoulder,28,False,upper,True,upper,33,False,merge into family
+slope_pos,Backslope,155,False,mid,False,Backslope,155,False,keep
+slope_pos,Footslope,11,True,lower,True,lower,17,True,refer to agronomists (still rare)
+slope_pos,Valley,6,True,lower,True,lower,17,True,refer to agronomists (still rare)
+slope_pos,Flat,38,False,flat,False,Flat,38,False,keep
+rockness,no_rocks,188,False,no_rocks,False,no_rocks,188,False,keep
+rockness,less_rocky,45,False,rocky,True,rocky,48,False,merge into family
+rockness,much_small_sized_rocks,3,True,rocky,True,rocky,48,False,merge into family
+soil_depth,shallow,90,False,shallow,False,shallow,90,False,keep
+soil_depth,deep,154,False,deep,False,deep,154,False,keep

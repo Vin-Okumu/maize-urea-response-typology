@@ -34,11 +34,15 @@ So the average answer is settled. This project asks whether it hides fields that
 
 Success measures, scope, risks and decision points are in the [charter](00_Project_Management/project_charter.md).
 
+## Progress
+
+**Feature design (notebook 01).** Every trial field appears in one season only. Three field descriptors (slope position, soil depth, rockiness) were not recorded in 22B, so clustering uses the **core set** recorded for all 397 fields: altitude, slope, landscape position, soil colour and the farmer's fertility rating. Rare categories are merged by agronomic family, pending agronomist sign-off. Agro-zone is strongly associated with mega-environment but not the same (ARI 0.46), so it is included in the clustering and tested in and out. *[NB01 Findings]*
+
 ## Notebooks
 
 | Notebook | Objective | What's inside | Status |
 |---|:---:|---|:---:|
-| [01 Feature design](02_Notebooks/01_feature_design.ipynb) | 1 | Field variables, missingness by season, category merges, fertility rating check | planned |
+| [01 Feature design](02_Notebooks/01_feature_design.ipynb) | 1 | Field variables, missingness by season, category merges, agro-zone overlap, fertility rating vs. pH | **done** |
 | [02 Field typology](02_Notebooks/02_field_typology.ipynb) | 1 | k-prototypes, PAM on Gower distance, FAMD + HDBSCAN | planned |
 | [03 Typology validation](02_Notebooks/03_typology_validation.ipynb) | 1 | Bootstrap stability, season hold-out, overlap with mega-environments, type profiles | planned |
 | [04 Response by field type](02_Notebooks/04_response_by_field_type.ipynb) | 2 | Mixed model with field type × treatment; field type vs. mega-environment | planned |

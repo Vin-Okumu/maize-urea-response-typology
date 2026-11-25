@@ -114,15 +114,15 @@ Known from project 1:
 | **One 55 t/ha yield entry error** *[P1 README §What I did]* | Inflates the response for one field | Keep it, flag it, and report every key result with and without it (as in project 1) |
 | **Agro-zones sit within mega-environments** (several per mega-environment) *[P1 data dictionary]* | Clustering may simply rebuild mega-environment | Run the typology with and without `agzone`; report ARI against `meg_env` |
 
-To be measured in notebook 01 before the feature sets are fixed:
+Measured in notebook 01 before the feature sets were fixed:
 
-| Open question | Why it matters | Answered in |
+| Question | Why it matters | Answer |
 |---|---|---|
-| Does any field appear in more than one season? | If not, each field contributes one season only, and season and field effects cannot be separated within a field | *[NB01]* |
-| Exactly which seasons lack `slope_pos`, `soil_depth` and `rockness`, and how many fields would the extended feature set lose? | Sets the cost of decision D1 | *[NB01]* |
-| How are fields spread across the `fert_rank` levels? | A very small "less than medium" group can't stand alone and may need merging (decision D2) | *[NB01]* |
-| Which `soil_color` categories are rare? | Tiny categories distort distance measures and may need merging on agronomic grounds (decision D2) | *[NB01]* |
-| How much do agro-zones overlap across mega-environments? | Sets how much `agzone` would duplicate `meg_env` (decision D3) | *[NB01]* |
+| Does any field appear in more than one season? | If not, each field contributes one season only, and season and field effects cannot be separated within a field | No: every field appears in one season only *[NB01 §1]* |
+| Exactly which seasons lack `slope_pos`, `soil_depth` and `rockness`, and how many fields would the extended feature set lose? | Sets the cost of decision D1 | Not recorded in 22B and partly missing in 22A; the extended set keeps 170 of 397 fields, none from 22B *[NB01 §2]* |
+| How are fields spread across the `fert_rank` levels? | A very small "less than medium" group can't stand alone and may need merging (decision D2) | "Less than medium" is rare and is merged with "medium" *[NB01 §3]* |
+| Which `soil_color` categories are rare? | Tiny categories distort distance measures and may need merging on agronomic grounds (decision D2) | Black (more), brown, grey and yellowish; merged by colour family *[NB01 §3]* |
+| How much do agro-zones overlap across mega-environments? | Sets how much `agzone` would duplicate `meg_env` (decision D3) | Strongly associated but not identical (ARI 0.46, Cramér's V 0.79) *[NB01 §4]* |
 
 ## 6. Stakeholders
 
@@ -154,9 +154,9 @@ To be measured in notebook 01 before the feature sets are fixed:
 
 | Phase | Objective | Milestone | Main methods | Notebook |
 |---|---|---|---|---|
-| 1. Prepare | 1 | Field-level feature table with core and extended feature sets; merges agreed | Feature design, missingness profiling | 01 |
+| 1. Prepare | 1 | Field-level feature table with core and extended feature sets; merges agreed | Feature design, missingness profiling, rarity and merge rules, agro-zone overlap (ARI, Cramér's V), `fert_rank` vs. measured soil (Kruskal–Wallis, Spearman) | 01 |
 | 2. Group | 1 | Candidate typologies compared | Gower distance + k-prototypes / PAM; FAMD + HDBSCAN; silhouette, gap statistic | 02 |
-| 3. Validate | 1 | Final typology chosen and profiled | Bootstrap Jaccard stability; season hold-out (train on 21A + 22A, assign 22B); ARI vs. `meg_env`; `fert_rank` check | 03 |
+| 3. Validate | 1 | Final typology chosen and profiled | Bootstrap Jaccard stability; season hold-out (train on 21A + 22A, assign 22B); ARI vs. `meg_env`; typology with and without `fert_rank` | 03 |
 | 4. Estimate by type | 2 | Gain over baseline per field type, with CIs | Mixed model (field type × treatment, field random effect); Holm correction; LR test of field type vs. mega-environment as moderator | 04 |
 | 5. Estimate by field | 2 | Strong- and weak-responder profiles; method validated | Within-field paired differences; causal forest / DR-learner; SHAP; Qini curves; known-truth simulation | 05 |
 | 6. Targeting economics | 3 | Uniform vs. targeted policy compared | Bootstrap VCR by type; policy trees; price scenarios | 06 |
@@ -188,11 +188,11 @@ To be measured in notebook 01 before the feature sets are fixed:
 
 ## 11. Decision points and open items
 
-| # | Item | Owner | When |
+| # | Item | Owner | When / status |
 |---|---|---|---|
-| D1 | Cluster on the core feature set (all seasons) or the extended set (more detail, fewer fields)? | Analyst, agronomists | End of phase 1 |
-| D2 | Approve category merges for `soil_color` and `fert_rank` | Agronomists | End of phase 1 |
-| D3 | Include `agzone` in clustering, or keep it only for comparison? | Analyst, R&D lead | Phase 2 |
+| D1 | Cluster on the core feature set (all seasons) or the extended set (more detail, fewer fields)? | Analyst, agronomists | **Decided:** core set is the main set; extended set is a sensitivity check *[NB01 §2]* |
+| D2 | Approve category merges for `soil_color`, `fert_rank` and the other categorical features | Agronomists | **Proposed**, awaiting sign-off; lower-slope positions stay rare and are referred to the agronomists *[NB01 §3]* |
+| D3 | Include `agzone` in clustering, or keep it only for comparison? | Analyst, R&D lead | **Decided:** included (ARI below the 0.5 cut-off); notebook 02 also runs without it *[NB01 §4]* |
 | D4 | What extra gain makes targeted advice worth the added complexity? (proposed: ≥ 10% higher net benefit, or a VCR below 2 for some type under the uniform rule) | R&D lead | Before phase 6 |
 | O1 | Confirm which field variables enumerators can reliably collect every season | Field / M&E team | Phase 1 |
 | O2 | Run CHIRPS and SoilGrids enrichment on the real data (carried over from project 1) | Analyst | Phase 1 |

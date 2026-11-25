@@ -1,0 +1,2 @@
+measure,fields,n_less_than_medium,median_less_than_medium,n_medium,median_medium,n_high,median_high,kruskal_H,kruskal_p,spearman_rho,spearman_p
+pH,320,7,6.22,264,5.637499999999999,49,5.895,16.697732948041114,0.00023666463195184348,0.12888877070255594,0.021097385120495547

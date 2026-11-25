@@ -1,0 +1,66 @@
+{
+  "D1": {
+    "main_feature_set": "core",
+    "sensitivity_feature_set": "extended",
+    "extended_share_complete": 0.4282115869017632,
+    "extended_has_every_season": false
+  },
+  "D2_merges": {
+    "fert_rank": {
+      "less_than_medium": "medium_or_lower",
+      "medium": "medium_or_lower",
+      "high": "high"
+    },
+    "landscape_pos": {
+      "Hills": "hills_terraces",
+      "Radical_terraces": "hills_terraces",
+      "Valley": "Valley"
+    },
+    "rockness": {
+      "no_rocks": "no_rocks",
+      "less_rocky": "rocky",
+      "much_small_sized_rocks": "rocky"
+    },
+    "slope_pos": {
+      "Summit": "upper",
+      "Shoulder": "upper",
+      "Backslope": "Backslope",
+      "Footslope": "lower",
+      "Valley": "lower",
+      "Flat": "Flat"
+    },
+    "soil_color": {
+      "black_less": "black",
+      "black_more": "black",
+      "red_less": "red_less",
+      "red_more": "red_more",
+      "brown": "brown_grey_yellow",
+      "grey": "brown_grey_yellow",
+      "yellowish": "brown_grey_yellow"
+    },
+    "soil_depth": {
+      "shallow": "shallow",
+      "deep": "deep"
+    }
+  },
+  "D2_refer_to_agronomists": [
+    {
+      "variable": "slope_pos",
+      "level": "Footslope"
+    },
+    {
+      "variable": "slope_pos",
+      "level": "Valley"
+    }
+  ],
+  "D3": {
+    "include_agzone": true,
+    "ari": 0.462,
+    "cramers_v": 0.791
+  },
+  "fert_rank_order": [
+    "medium_or_lower",
+    "high"
+  ],
+  "altitude_filled_fields": 3
+}

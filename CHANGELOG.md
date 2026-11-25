@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 · November 2026
+
+Notebook 01, feature design.
+
+- Notebook 01 answers the charter's five data-readiness questions and records decisions D1 (core feature set), D2 (proposed merges, awaiting agronomist sign-off) and D3 (agro-zone included) in `03_Report/tables/nb01_decisions.json`.
+- Rules fixed before running it are in `config.py`: rarity threshold, agronomic merge families, D1 and D3 cut-offs, ordered fertility rating.
+- `typology.py`: feature-design functions (coverage, merges, agro-zone overlap, altitude fill, fertility rating vs. soil, `feature_matrix`); `data.field_soil`.
+- `run_pipeline.py` writes the core and extended feature tables.
+- Tests for the feature-design rules.
+- The synthetic input is now rebuilt **without** CHIRPS / SoilGrids enrichment: the sample's coordinates are made up, as in project 1. The previous sample file carried SoilGrids values looked up at those coordinates.
+- Charter: data-readiness questions answered with citations to notebook 01; D1 and D3 marked decided, D2 proposed.
+
 ## 0.1.0 · November 2026
 
 Repository skeleton.

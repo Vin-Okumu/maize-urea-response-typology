@@ -6,7 +6,7 @@ The input, `combined_dataset.csv`, has the columns documented in project 1's [da
 
 | Column | Meaning |
 |---|---|
-| `field_season_id` | Field + season; the unit that is clustered (whether any field recurs across seasons is checked in notebook 01) |
+| `field_season_id` | Field + season; the unit that is clustered; every field appears in one season only (notebook 01, §1) |
 | `block_id`, `season`, `district` | Identifiers and location |
 | `meg_env`, `agzone` | Existing groupings, used for comparison with the field types |
 | `alt_clean`, `slope` | Core numeric features (altitude with GPS errors set to missing; slope %) |
@@ -14,6 +14,21 @@ The input, `combined_dataset.csv`, has the columns documented in project 1's [da
 | `slope_pos`, `soil_depth`, `rockness` | Extended features (not recorded in every season; decision D1) |
 | `flag_implausible_altitude` | Altitude was a GPS error (from project 1) |
 | `n_plots` | Number of trial plots in the field (four when complete) |
+
+## `field_features_core.csv` and `field_features_extended.csv`: one row per field-season (notebook 01, `typology.feature_matrix`)
+
+| Column | Meaning |
+|---|---|
+| `field_season_id`, `season`, `meg_env`, `agzone` | Identifiers and the existing groupings, kept for comparison |
+| `alt_m` | Altitude (m); the three GPS errors filled with their cell's median |
+| `alt_imputed` | Altitude was filled |
+| `slope_pct` | Field slope (%) |
+| `landscape_pos`, `soil_color` | Categories after the proposed merges (e.g. `hills_terraces`, `black`, `brown_grey_yellow`) |
+| `fert_rank`, `fert_rank_code` | Farmer's fertility rating after merging, and its order (0 = lowest) |
+| `slope_pos`, `soil_depth`, `rockness` | Extended table only, after merging (e.g. `upper`, `lower`, `rocky`) |
+| `complete` | Every feature in the table is present |
+
+The merges and decisions are recorded in [`03_Report/tables/nb01_decisions.json`](../03_Report/tables/nb01_decisions.json).
 
 ## `field_response.csv`: one row per field-season (`data.response_table`)
 

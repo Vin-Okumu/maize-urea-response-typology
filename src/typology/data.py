@@ -53,6 +53,22 @@ def field_table(combined: pd.DataFrame) -> pd.DataFrame:
     return fields.merge(n_plots, left_on=config.FIELD_ID, right_index=True, validate="one_to_one")
 
 
+SOIL_MEASURES = ["pH", "sg_ph_h2o", "sg_nitrogen_g_kg", "sg_soc_g_kg", "sg_sand_pct", "sg_clay_pct"]
+
+
+def field_soil(combined: pd.DataFrame) -> pd.DataFrame:
+    """Mean of each available soil measure per field-season, over plots that have it.
+
+    Measured pH covers only plots with a soil record; SoilGrids columns exist only when
+    project 1's enrichment was run (never for the synthetic sample).
+    """
+    plots = trial_plots(combined)
+    measures = [m for m in SOIL_MEASURES if m in plots.columns and plots[m].notna().any()]
+    soil = plots.groupby(config.FIELD_ID)[measures].mean()
+    soil["n_plots_with_pH"] = plots.groupby(config.FIELD_ID)["pH"].count() if "pH" in measures else 0
+    return soil.reset_index()
+
+
 def response_table(combined: pd.DataFrame) -> pd.DataFrame:
     """One row per field-season: yield under each treatment and the gain of B, C, D over A.
 

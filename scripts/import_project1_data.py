@@ -34,7 +34,14 @@ def main() -> None:
     sys.path.insert(0, str(p1 / "src"))
     from maize import data as p1_data  # project 1's cleaning and integration code
 
-    _, combined = p1_data.build_combined(args.data)
+    if args.data == "raw":
+        _, combined = p1_data.build_combined("raw")  # includes CHIRPS / SoilGrids if fetched
+    else:
+        # No enrichment for the synthetic sample: its coordinates are made up, so rainfall and
+        # soil looked up at them would mean nothing (project 1 README, "About the limits").
+        src = p1_data.load_sources("sample")
+        combined = p1_data.integrate(p1_data.clean_field(src["field"]), p1_data.clean_plot(src["plot"]),
+                                     p1_data.clean_soil(src["soil"]), {})
     combined = combined[p1_data.public_columns(combined)]
 
     out_dir = config.RAW_DIR if args.data == "raw" else config.SAMPLE_DIR
