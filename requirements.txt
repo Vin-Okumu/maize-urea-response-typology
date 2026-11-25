@@ -8,13 +8,13 @@ scikit-learn==1.9.0   # also provides HDBSCAN, silhouette and adjusted_rand_scor
 matplotlib==3.11.0
 
 # Objective 1: field typology (mixed numeric + categorical data)
-kmodes>=0.12.2        # k-prototypes
-prince>=0.13          # FAMD (factor analysis of mixed data)
-gower>=0.1.2          # Gower distance for PAM
+kmodes==0.12.2        # k-prototypes
+prince==0.23.1        # FAMD (factor analysis of mixed data)
+gower==0.1.2          # Gower distance for PAM
 
 # Objective 2: response by field (causal ML)
-econml>=0.15          # causal forest, DR-learner, policy trees
-shap>=0.46            # explaining the predicted response
+econml==0.17.1        # causal forest, DR-learner, policy trees
+shap==0.54.1          # explaining the predicted response
 
 # Notebooks
 jupyterlab==4.6.0
@@ -22,6 +22,3 @@ ipykernel>=6.29
 
 # Tests
 pytest>=8.0
-
-# Lower bounds only for the new libraries: pin them once the environment is
-# built and the first notebooks run (record versions in CHANGELOG.md).

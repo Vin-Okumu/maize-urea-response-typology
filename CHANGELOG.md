@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 · November 2026
+
+- Pinned the libraries added for this project, as installed in the `maize-typology` environment (Python 3.13.18): kmodes 0.12.2, prince 0.23.1, gower 0.1.2, econml 0.17.1, shap 0.54.1.
+- Notebooks use a `maize-typology` Jupyter kernel; the README shows how to register it.
+- Notebook 01 re-run in the `maize-typology` environment (it was first run with a base Python that had older scipy and matplotlib).
+
 ## 0.2.0 · November 2026
 
 Notebook 01, feature design.

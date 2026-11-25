@@ -58,6 +58,7 @@ git clone https://github.com/Vin-Okumu/maize-urea-response-typology.git
 cd maize-urea-response-typology
 conda env create -f environment.yml
 conda activate maize-typology
+python -m ipykernel install --user --name maize-typology --display-name "Python (maize-typology)"   # notebook kernel, once
 
 python run_pipeline.py      # runs every step built so far
 pytest -q                   # runs the tests
