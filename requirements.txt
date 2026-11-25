@@ -1,0 +1,27 @@
+# Core analysis (same pins as maize-yield-optimization, so both repos share one environment)
+numpy==2.4.6
+pandas==3.0.3
+scipy>=1.13
+statsmodels==0.14.6
+patsy>=1.0
+scikit-learn==1.9.0   # also provides HDBSCAN, silhouette and adjusted_rand_score
+matplotlib==3.11.0
+
+# Objective 1: field typology (mixed numeric + categorical data)
+kmodes>=0.12.2        # k-prototypes
+prince>=0.13          # FAMD (factor analysis of mixed data)
+gower>=0.1.2          # Gower distance for PAM
+
+# Objective 2: response by field (causal ML)
+econml>=0.15          # causal forest, DR-learner, policy trees
+shap>=0.46            # explaining the predicted response
+
+# Notebooks
+jupyterlab==4.6.0
+ipykernel>=6.29
+
+# Tests
+pytest>=8.0
+
+# Lower bounds only for the new libraries: pin them once the environment is
+# built and the first notebooks run (record versions in CHANGELOG.md).

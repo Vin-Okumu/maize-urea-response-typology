@@ -1,0 +1,64 @@
+"""Run the analysis end to end.
+
+    python run_pipeline.py                 # real data if 01_Data/raw/ has it, else the synthetic sample
+    python run_pipeline.py --data sample   # force the synthetic sample
+
+Steps follow the project charter: prepare -> typology -> validate -> response by type
+-> response by field -> targeting economics -> classifier and decision tool.
+Steps not built yet are listed and skipped; each is added once its notebook is final.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+
+PLANNED_STEPS = [
+    ("2. Field typology", "notebook 02"),
+    ("3. Typology validation", "notebook 03"),
+    ("4. Response by field type", "notebook 04"),
+    ("5. Response by field", "notebook 05"),
+    ("6. Targeting economics", "notebook 06"),
+    ("7. Classifier and decision tool", "notebook 07"),
+]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Evergreen field typology and Urea-response pipeline")
+    parser.add_argument("--data", choices=["raw", "sample"], help="data source (default: auto)")
+    args = parser.parse_args()
+    if args.data:
+        os.environ["MAIZE_DATA"] = args.data
+
+    from typology import config, data
+
+    mode = config.data_mode()
+    out = config.output_paths()
+    label = "confidential trial data" if mode == "raw" else "synthetic sample data"
+    t0 = time.time()
+
+    def step(msg: str) -> None:
+        print(f"[{time.time() - t0:5.1f}s] {msg}", flush=True)
+
+    step(f"Data source: {label} ({data.input_path(mode).relative_to(ROOT)})")
+
+    # 1. Prepare -----------------------------------------------------------------
+    combined = data.load_combined(mode)
+    fields = data.field_table(combined)
+    responses = data.response_table(combined)
+    fields.to_csv(out.processed / "field_table.csv", index=False)
+    responses.to_csv(out.processed / "field_response.csv", index=False)
+    step(f"1. Prepare: {len(fields)} field-seasons, {len(responses)} with treatment yields")
+
+    for name, source in PLANNED_STEPS:
+        step(f"{name}: not built yet ({source})")
+
+
+if __name__ == "__main__":
+    main()

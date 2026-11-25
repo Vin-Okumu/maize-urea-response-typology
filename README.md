@@ -1,0 +1,101 @@
+<h1 align="center">Who responds to Urea?</h1>
+
+<p align="center">
+  <b>Field typology and targeted fertilizer advice for Evergreen's maize trials in Rwanda</b><br>
+  Python · Clustering on mixed data · Mixed-effects models · Causal ML · Policy economics
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.13-blue">
+  <img src="https://img.shields.io/badge/status-in%20progress-yellow">
+  <img src="https://img.shields.io/badge/tests-pytest-brightgreen">
+  <img src="https://img.shields.io/badge/license-MIT-lightgrey">
+</p>
+
+> **Status: scoping complete, analysis in progress.** The [project charter](00_Project_Management/project_charter.md) sets the objectives and plan. Results will be added here as each notebook is finished.
+
+> **About the data.** The original trial data is confidential, so this repository runs on the **synthetic dataset** from [`maize-yield-optimization`](https://github.com/Vin-Okumu/maize-yield-optimization), which has the same structure and data-quality problems. Results will show the method, not Evergreen's actual findings.
+
+---
+
+## Where this starts
+
+The first project, [`maize-yield-optimization`](https://github.com/Vin-Okumu/maize-yield-optimization), found that **100 kg/ha of Urea, all at V6** gave **+0.55 t/ha** over the current 50 kg/ha and returned **3.4 francs** of maize per franc of extra Urea. It ranked first in every mega-environment, so Evergreen now gives one recommendation everywhere. The treatment × mega-environment interaction, however, was borderline (**p = 0.08**). *[Project 1 README, "At a glance" and "The key result"]*
+
+So the average answer is settled. This project asks whether it hides fields that gain little from the extra Urea, or fields that gain much more.
+
+## Objectives
+
+| # | Objective | The executive's question |
+|---|---|---|
+| **1** | **Field typology:** group the trial fields by altitude, soil, slope, agro-zone and fertility rating, and compare the groups with the mega-environments | *"Are our farms really divided the way our mega-environments say?"* |
+| **2** | **Urea response by field type and by field:** find where the extra Urea is wasted or under-used | *"Where is '100 kg at V6' wasting farmers' money, and where could it earn more?"* |
+| **3** | **Targeted advice:** test whether it pays more than one rule for everyone, and make it usable in the field | *"If we target advice, do farmers earn more, and can extension officers apply it?"* |
+
+Success measures, scope, risks and decision points are in the [charter](00_Project_Management/project_charter.md).
+
+## Notebooks
+
+| Notebook | Objective | What's inside | Status |
+|---|:---:|---|:---:|
+| [01 Feature design](02_Notebooks/01_feature_design.ipynb) | 1 | Field variables, missingness by season, category merges, fertility rating check | planned |
+| [02 Field typology](02_Notebooks/02_field_typology.ipynb) | 1 | k-prototypes, PAM on Gower distance, FAMD + HDBSCAN | planned |
+| [03 Typology validation](02_Notebooks/03_typology_validation.ipynb) | 1 | Bootstrap stability, season hold-out, overlap with mega-environments, type profiles | planned |
+| [04 Response by field type](02_Notebooks/04_response_by_field_type.ipynb) | 2 | Mixed model with field type × treatment; field type vs. mega-environment | planned |
+| [05 Response by field](02_Notebooks/05_field_level_response.ipynb) | 2 | Known-truth simulation, causal forest / DR-learner, SHAP, Qini curves | planned |
+| [06 Targeting economics](02_Notebooks/06_targeting_economics.ipynb) | 3 | Value-cost ratio by type, uniform vs. targeted policy, trial priorities | planned |
+| [07 Classifier and advisory](02_Notebooks/07_field_classifier_and_advisory.ipynb) | 3 | Field-type classifier, updated decision tool | planned |
+
+<details>
+<summary><b>Run it yourself</b></summary>
+
+```bash
+git clone https://github.com/Vin-Okumu/maize-urea-response-typology.git
+cd maize-urea-response-typology
+conda env create -f environment.yml
+conda activate maize-typology
+
+python run_pipeline.py      # runs every step built so far
+pytest -q                   # runs the tests
+jupyter lab                 # notebooks 01 → 07
+```
+
+The synthetic input (`01_Data/sample/combined_dataset.csv`) is committed, so nothing else is needed. To rebuild it, or to use the confidential data, see [`01_Data/README.md`](01_Data/README.md).
+</details>
+
+<details>
+<summary><b>Repository structure</b></summary>
+
+```
+maize-urea-response-typology/
+├── 00_Project_Management/   project charter
+├── 01_Data/
+│   ├── sample/              synthetic combined dataset from project 1 (committed)
+│   ├── raw/                 real combined dataset (git-ignored)
+│   ├── processed/           field tables, typology (generated, git-ignored)
+│   ├── external/            CHIRPS / SoilGrids extracts (git-ignored)
+│   └── data_dictionary.md
+├── 02_Notebooks/            01–07 analysis walkthrough
+├── 03_Report/
+│   ├── figures/  tables/
+│   ├── decision_tool/       offline HTML advisory tool
+│   └── reports/             client deck
+├── 04_Images/               banners
+├── scripts/                 import of project 1's combined dataset
+├── src/typology/            config · data · typology · response · advisory
+├── tests/
+├── run_pipeline.py
+├── environment.yml · requirements.txt
+└── CHANGELOG.md · LICENSE
+```
+</details>
+
+---
+
+## Need something similar?
+
+I help organizations, NGOs and researchers turn messy field-trial and survey data into clear, defensible decisions: experimental analysis, mixed models, predictive modelling, and reports and tools that non-technical teams can act on.
+
+Have a similar project? Invite me on [Upwork](https://www.upwork.com/freelancers/uv23o9) · Connect on [LinkedIn](https://www.linkedin.com/in/vince-okumu23/) · Email vinny.otieno23@gmail.com
+
+**Vincent Okumu**

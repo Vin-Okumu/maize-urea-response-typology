@@ -7,21 +7,23 @@
 **Version:** 1.0 (draft) · November 2026  
 **Status:** Scoping, awaiting R&D lead approval
 
+> **Sources.** Every figure in this charter is either reported in project 1's published documents, cited as *[P1 README §…]*, *[P1 Report §…]* or *[P1 Audit AUD-nn]*, or is an open question to be answered in a named notebook of this repository, marked *[NB01]* and so on.
+
 ---
 
 ## 1. Background
 
 Evergreen ran an on-farm Urea trial over three seasons (21A, 22A and 22B). Each farmer split one maize field into four plots, and each plot got one of four Urea rate-and-timing treatments (A to D, section 5). The first project, `maize-yield-optimization`, found:
 
-* **100 kg/ha of Urea, all at V6 (treatment D)** gave the most maize: **+0.55 t/ha (95% CI 0.34 to 0.75)** over the current 50 kg/ha at V6.
-* D ranked first in all four mega-environments, so Evergreen now gives **one recommendation everywhere**.
-* It paid: every franc spent on the extra Urea returned **3.4 francs** of maize at 2022 prices.
+* **100 kg/ha of Urea, all at V6 (treatment D)** gave the most maize: **+0.55 t/ha (95% CI 0.34 to 0.75)** over the current 50 kg/ha at V6. *[P1 README §The key result]*
+* D ranked first in all four mega-environments, so Evergreen now gives **one recommendation everywhere**. *[P1 Report §4.2]*
+* It paid: every franc spent on the extra Urea returned **3.4 francs** of maize at 2022 prices. *[P1 README §At a glance]*
 
 That recommendation is sound on average. But the first project also left three questions open:
 
-1. **Response may not be the same everywhere.** The treatment × mega-environment interaction was borderline (likelihood-ratio test, p = 0.08). In Transitional fields, the V6 + V10 split ranked above D, with very wide confidence intervals (64 fields).
+1. **Response may not be the same everywhere.** The treatment × mega-environment interaction was borderline (likelihood-ratio test, p = 0.08) *[P1 README §The key result]*. In Low-Mid-Wet and Transitional, D and the V6 + V10 split were statistically tied, while D won in the Highlands and Low-Mid-Dry. Transitional had the fewest fields (64). *[P1 Report §4.2]*
 2. **Mega-environment is a coarse grouping.** It was fixed when the trial was designed. No one has checked whether the fields fall into more useful groups based on what can be seen on the farm: altitude, soil, slope and the farmer's own fertility rating.
-3. **Predicting yield level did not work** (R² ≈ 0.03 on unseen fields). Predicting a field's *response to Urea* is a different target, and the one that matters for advice.
+3. **Predicting yield level did not work** (R² ≈ 0.03 on unseen fields) *[P1 Report §4.6]*. Predicting a field's *response to Urea* is a different target, and the one that matters for advice.
 
 ## 2. Problem statement
 
@@ -87,7 +89,7 @@ This project will find out whether the trial fields fall into distinct, recognis
 | Soil (optional) | Measured pH on about 43% of plots; SoilGrids N, organic C, sand, clay, pH for all fields | 685 measured plots |
 | Rainfall (optional) | CHIRPS rainfall from planting to silking | all plots |
 
-<sub>*Counts for the synthetic dataset published in the project 1 repository, which mirrors the structure of the confidential trial data. Fields per mega-environment: Highlands 142, Low-Mid-Dry 114, Low-Mid-Wet 77, Transitional 64.</sub>
+<sub>*Counts for the synthetic dataset published in the project 1 repository, which mirrors the structure of the confidential trial data *[P1 Report §2; P1 Audit AUD-19]*. Fields per mega-environment: Highlands 142, Low-Mid-Dry 114, Low-Mid-Wet 77, Transitional 64 *[P1 Report §4.2]*.</sub>
 
 ### Treatments
 
@@ -102,15 +104,25 @@ All plots also received DAP at 100 kg/ha at planting.
 
 ### Data readiness issues that shape the design
 
+Known from project 1:
+
 | Issue | Effect on this project | Planned handling |
 |---|---|---|
-| **No field appears in more than one season** (397 unique fields) | Each field's response rests on one plot-vs-plot difference, so it is noisy | Estimate response by pooling fields within each type; report field-level estimates only with their uncertainty |
-| **`slope_pos`, `soil_depth`, `rockness` missing in all of 22B** and about 40% of 22A | Clustering on them would drop or distort about 40% of the fields (154 of 397) | Two feature sets: a *core* set collected every season, and an *extended* set used as a sensitivity check (decision D1) |
-| **`fert_rank` is imbalanced** (325 medium, 62 high, 10 less-than-medium) | "Low fertility" can't form a group of its own | Merge into "medium or lower" vs. "high"; test whether including the rating changes the types |
-| **Rare soil colours** (black_more 3, grey 8, yellowish 9) | Tiny categories distort distance measures | Merge them on agronomic grounds, with agronomist sign-off |
-| **Agro-zone is nested in mega-environment** (Transitional spans four agro-zones) | Clustering may simply rebuild mega-environment | Run the typology with and without `agzone`; report ARI against `meg_env` |
-| **Altitudes below 900 m are GPS errors** (3 fields) | Distort the altitude scale | Use `alt_clean`; impute from district/cell averages with a missingness flag |
-| **One 55 t/ha yield entry error** | Inflates the response for one field | Keep it, flag it, and report every key result with and without it (as in project 1) |
+| **One plot per treatment per field.** Each field was split into four plots, one per treatment *[P1 Report §2]* | A single field's response rests on one plot-vs-plot difference, so it is noisy | Estimate response by pooling fields within each type; report field-level estimates only with their uncertainty |
+| **`slope_pos`, `soil_depth` and `rockness` are missing by season** (from 0% to 100% depending on season) because they were not collected in some seasons *[P1 Audit AUD-17]* | Clustering on them would drop or distort the fields from those seasons | Two feature sets: a *core* set collected every season, and an *extended* set used as a sensitivity check (decision D1) |
+| **Altitudes below 900 m are GPS errors** (3 fields) *[P1 Audit AUD-14]* | Distort the altitude scale | Use `alt_clean`; impute from district/cell averages with a missingness flag |
+| **One 55 t/ha yield entry error** *[P1 README §What I did]* | Inflates the response for one field | Keep it, flag it, and report every key result with and without it (as in project 1) |
+| **Agro-zones sit within mega-environments** (several per mega-environment) *[P1 data dictionary]* | Clustering may simply rebuild mega-environment | Run the typology with and without `agzone`; report ARI against `meg_env` |
+
+To be measured in notebook 01 before the feature sets are fixed:
+
+| Open question | Why it matters | Answered in |
+|---|---|---|
+| Does any field appear in more than one season? | If not, each field contributes one season only, and season and field effects cannot be separated within a field | *[NB01]* |
+| Exactly which seasons lack `slope_pos`, `soil_depth` and `rockness`, and how many fields would the extended feature set lose? | Sets the cost of decision D1 | *[NB01]* |
+| How are fields spread across the `fert_rank` levels? | A very small "less than medium" group can't stand alone and may need merging (decision D2) | *[NB01]* |
+| Which `soil_color` categories are rare? | Tiny categories distort distance measures and may need merging on agronomic grounds (decision D2) | *[NB01]* |
+| How much do agro-zones overlap across mega-environments? | Sets how much `agzone` would duplicate `meg_env` (decision D3) | *[NB01]* |
 
 ## 6. Stakeholders
 
@@ -158,7 +170,7 @@ All plots also received DAP at 100 kg/ha at planting.
 2. **Field attributes describe the whole field.** Each field's four plots share its altitude, soil and slope values, so field type is assigned per field, not per plot.
 3. **Treatments were randomised within fields.** Comparing plots within one field estimates the treatment effect without bias from field conditions. Differences between fields in that effect are therefore interpreted as differences in response.
 4. **Visual soil and slope observations are consistent enough to group on.** They were recorded by different enumerators across seasons. The agronomists will be asked to confirm the category merges.
-5. **The synthetic yields contain no field-level response pattern.** In the synthetic data, yields were simulated from mega-environment, season, treatment and field effects only. On this sample, a finding of "no difference by field type" is expected and correct. A copy with an injected, known response pattern is used to show the method finds real differences when they exist. Results on the real trial data may differ.
+5. **The synthetic yields contain no field-level response pattern.** In the synthetic data, yields were simulated from mega-environment, season, treatment and field effects only *[P1 README §What drives yield?]*. On this sample, a finding of "no difference by field type" is expected and correct. A copy with an injected, known response pattern is used to show the method finds real differences when they exist. Results on the real trial data may differ.
 6. **Prices.** The economics reuses project 1's 2022 and 2026 Rwandan price scenarios (subsidised and unsubsidised Urea), and the tool accepts user-entered prices.
 
 ## 10. Constraints and risks
