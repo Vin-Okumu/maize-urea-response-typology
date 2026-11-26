@@ -23,7 +23,7 @@
 
 In an earlier project ([`maize-yield-optimization`](https://github.com/Vin-Okumu/maize-yield-optimization)), Evergreen's trial showed that giving maize **100 kg of Urea fertilizer per hectare, all at the six-leaf stage**, instead of today's 50 kg, adds about half a tonne of maize per hectare and pays farmers back well. Evergreen now gives that advice to everyone.
 
-But farms differ. Some sit high in the hills, some lower down; some farmers rate their soil as rich, others as poor. So a manager at Evergreen might fairly ask:
+But farms differ. Some sit high in the hills, some lower down; some farmers rate their soil as rich, others as poor. So a manager at Evergreen might have fairly asked:
 
 > *"Is one rule for everyone wasting fertilizer on some fields, and missing a bigger gain on others?"*
 
