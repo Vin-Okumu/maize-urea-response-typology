@@ -1,0 +1,4 @@
+field_type,fields,D_gain_ci_width_tha,fields_to_halve_ci,fields_to_detect_target
+type 0,127,0.3858996062992125,508,
+type 1,205,0.3063853658536586,820,
+type 2,60,0.499395833333333,240,232.0

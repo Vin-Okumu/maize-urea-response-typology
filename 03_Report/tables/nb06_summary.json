@@ -1,0 +1,63 @@
+{
+  "data": "sample",
+  "fields_scored": 392,
+  "vcr_D_current": {
+    "type 0": 3.75,
+    "type 1": 4.14,
+    "type 2": 3.37
+  },
+  "p_vcr_D_below_2_current": {
+    "type 0": 0.007,
+    "type 1": 0.0,
+    "type 2": 0.065
+  },
+  "D_unprofitable": [
+    {
+      "field_type": "type 0",
+      "scenario": "Trial period, unsubsidised urea (2022)"
+    },
+    {
+      "field_type": "type 2",
+      "scenario": "Trial period, unsubsidised urea (2022)"
+    }
+  ],
+  "policies_current": {
+    "A everywhere": {
+      "net_benefit_rwf_ha": 0.0,
+      "vs_D_pct": -100.0
+    },
+    "D everywhere": {
+      "net_benefit_rwf_ha": 157714.3,
+      "vs_D_pct": 0.0
+    },
+    "best per field type": {
+      "net_benefit_rwf_ha": 143483.7,
+      "vs_D_pct": -9.0
+    },
+    "policy tree": {
+      "net_benefit_rwf_ha": 142538.5,
+      "vs_D_pct": -9.6
+    }
+  },
+  "d4": {
+    "targeting_worth_it": false,
+    "clause_a_rules": [],
+    "clause_b_types": [],
+    "best_targeted_vs_D_pct": -9.023033126293997,
+    "min_vcr_D_current": 3.367584097859327,
+    "max_p_vcr_below_2_D_current": 0.065
+  },
+  "d4_without_flagged": {
+    "targeting_worth_it": false,
+    "clause_a_rules": [],
+    "clause_b_types": [],
+    "best_targeted_vs_D_pct": -1.5242849848851998,
+    "min_vcr_D_current": 3.3674389675011662,
+    "max_p_vcr_below_2_D_current": 0.0685
+  },
+  "break_even_urea_price_current_maize": {
+    "type 0": 2042.0,
+    "type 1": 2256.0,
+    "type 2": 1835.0
+  }
+}

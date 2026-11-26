@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0 · November 2026
+
+Notebook 06, targeting economics.
+
+- VCR and net benefit of B, C and D by field type and price scenario, with 2,000 within-type resamples of fields and the chance that the VCR falls below 2.
+- Uniform vs. targeted rules (A everywhere, D everywhere, best treatment per type, depth-2 policy tree), **cross-validated** so targeted rules are scored only on fields they were not chosen on (5 folds × 20 repeats). Each field's own observed net benefit is used, because every field received every treatment.
+- Decision D4 applied with the rule fixed in advance: targeting is not worth it. Targeted rules earn 9–10% less out of sample, and D's VCR is 3.4 or more in every type at current prices.
+- Price sensitivity and break-even Urea prices; approximate trial priorities using notebook 05's power result.
+- `advisory.py`: money terms, field gains, rewards, VCR by type, policy comparison with a policy tree (econml), D4, price sensitivity, trial priorities.
+- `run_pipeline.py` runs step 6; its tables match the notebook's exactly.
+- Tests, including simulated cases where targeting should and should not win.
+
 ## 0.6.0 · November 2026
 
 Notebook 05, Urea response by field.

@@ -46,6 +46,8 @@ Success measures, scope, risks and decision points are in the [charter](00_Proje
 
 **Response by field (notebook 05).** A known-truth simulation shows the trial **could detect about 0.49 t/ha of extra gain** from D in the smallest field type (80% power, 3% false-positive rate), so differences of half a tonne or more would most likely have been seen. A causal forest looking for differences field by field needs about 1.5 t/ha to pass its own check, and on the real data its predictions point the wrong way. In a trial of this size, testing a few groups chosen in advance is far more sensitive than searching field by field. The simulation's first version gave a 37% false-positive rate; the notebook explains the fix. *[NB05 Findings]*
 
+**Targeting economics (notebook 06).** At current subsidised prices, **100 kg/ha at V6 pays in every field type** (value-cost ratio 3.4–4.1) and earns farmers about **158,000 RWF/ha** more than current practice. Scored on fields they weren't chosen on, both targeted rules (best treatment per type, and a policy tree) earn **about 9–10% less** than one rule for everyone. The in-sample appeal of "C for high-fertility fields" comes from one implausible plot. Decision D4: **keep the uniform recommendation.** Without the Urea subsidy (2022 unsubsidised prices), the extra Urea becomes unprofitable in two of the three types and only marginal in the third. *[NB06 Findings]*
+
 ## Notebooks
 
 | Notebook | Objective | What's inside | Status |
@@ -55,7 +57,7 @@ Success measures, scope, risks and decision points are in the [charter](00_Proje
 | [03 Typology validation](02_Notebooks/03_typology_validation.ipynb) | 1 | Bootstrap stability, season hold-out, comparison with agro-zone and mega-environment, phase 3 gate, type profiles | **done** |
 | [04 Response by field type](02_Notebooks/04_response_by_field_type.ipynb) | 2 | Mixed model with field type × treatment; gains by type; field type vs. mega-environment and agro-zone; sensitivity to the flagged yield | **done** |
 | [05 Response by field](02_Notebooks/05_field_level_response.ipynb) | 2 | Known-truth simulation and power, causal forest with calibration test, group gains, Qini curves, SHAP | **done** |
-| [06 Targeting economics](02_Notebooks/06_targeting_economics.ipynb) | 3 | Value-cost ratio by type, uniform vs. targeted policy, trial priorities | planned |
+| [06 Targeting economics](02_Notebooks/06_targeting_economics.ipynb) | 3 | VCR and net benefit by type, cross-validated uniform vs. targeted rules, decision D4, price sensitivity, trial priorities | **done** |
 | [07 Classifier and advisory](02_Notebooks/07_field_classifier_and_advisory.ipynb) | 3 | Field-type classifier, updated decision tool | planned |
 
 <details>

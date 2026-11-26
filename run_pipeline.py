@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
 PLANNED_STEPS = [
-    ("6. Targeting economics", "notebook 06"),
     ("7. Classifier and decision tool", "notebook 07"),
 ]
 
@@ -146,6 +145,19 @@ def main() -> None:
         verdict = ("real differences" if real["heterogeneity"] else "no real differences") + (
             "" if sim["heterogeneity"] else " (uninformative: method check failed at +1.0 t/ha)")
         step(f"5b. Response by field: {verdict}")
+
+        # 6. Targeting economics (notebook 06) ------------------------------------------------
+        from typology import advisory as av
+
+        gains = av.field_gains(responses, pd.read_csv(typology_path))
+        vcr = av.vcr_by_type(gains)
+        vcr.to_csv(out.tables / "nb06_vcr_by_type.csv", index=False)
+        policies = pd.concat([av.compare_policies(gains, Xf, s)[1] for s in config.PRICE_SCENARIOS], ignore_index=True)
+        policies.to_csv(out.tables / "nb06_policy_comparison.csv", index=False)
+        current = policies[policies["scenario"] == av.CURRENT_SCENARIO]
+        d4 = av.d4_decision(current, vcr)
+        step(f"6. Targeting economics: best targeted rule {d4['best_targeted_vs_D_pct']:+.1f}% vs D everywhere; "
+             f"targeting worth it (D4): {d4['targeting_worth_it']}")
 
     for name, source in PLANNED_STEPS:
         step(f"{name}: not built yet ({source})")
