@@ -62,8 +62,6 @@ Two things make the conclusions trustworthy:
 
 ## Try it: the decision tool
 
-<p align="center"><a href="03_Report/decision_tool/index.html"><b> Open the decision tool </b></a></p>
-
 A single web page for extension officers that **works without internet** and on a phone:
 
 1. **The recommendation:** 100 kg/ha of Urea, all at the six-leaf stage.
