@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="04_Images/Cover.png" width="100%" alt="Who responds to Urea? One rule for every field: 100 kg/ha at V6 adds 0.49 to 0.59 t/ha in each field type">
+</p>
+
 <h1 align="center">Who responds to Urea?</h1>
 
 <p align="center">
@@ -7,12 +11,12 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.13-blue">
-  <img src="https://img.shields.io/badge/status-in%20progress-yellow">
+  <img src="https://img.shields.io/badge/status-analysis%20complete-brightgreen">
   <img src="https://img.shields.io/badge/tests-pytest-brightgreen">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
-> **Status: scoping complete, analysis in progress.** The [project charter](00_Project_Management/project_charter.md) sets the objectives and plan. Results will be added here as each notebook is finished.
+> **Status: analysis complete.** Read the **[analysis report](03_Report/analysis_report.md)** for the full account, or open the **[decision tool](03_Report/decision_tool/index.html)**. The [project charter](00_Project_Management/project_charter.md) sets out the objectives and plan. The client deck is still to come.
 
 > **About the data.** The original trial data is confidential, so this repository runs on the **synthetic dataset** from [`maize-yield-optimization`](https://github.com/Vin-Okumu/maize-yield-optimization), which has the same structure and data-quality problems. Results will show the method, not Evergreen's actual findings.
 

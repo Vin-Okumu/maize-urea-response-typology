@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body { background: #1f4a2c; font-family: Inter, system-ui, sans-serif; color: #e9efe7; display: flex; }
+  .left { width: 880px; padding: 62px 64px 0 72px; display: flex; flex-direction: column; }
+  .eyebrow { font-size: 15px; font-weight: 600; letter-spacing: .2em; color: #e0a52c; text-transform: uppercase; }
+  h1 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 66px; line-height: 1.02; color: #fff; margin: 20px 0 18px; }
+  .sub { font-size: 21px; line-height: 1.45; color: #d2ddcf; max-width: 700px; }
+  .stats { display: flex; gap: 40px; margin-top: 34px; align-items: stretch; }
+  .stat .num { font-family: "DM Serif Display", Georgia, serif; font-size: 50px; line-height: 1.05; color: #e0a52c; }
+  .stat .num.white { color: #fff; }
+  .stat .lab { font-size: 16px; color: #c8d5c5; margin-top: 4px; max-width: 280px; line-height: 1.35; }
+  .divider { width: 1px; background: #46704f; }
+  .foot { margin-top: auto; margin-bottom: 44px; padding-top: 18px; border-top: 1px solid #36603f; display: flex; justify-content: space-between; font-size: 14px; color: #b9c9b5; white-space: nowrap; gap: 24px; }
+  .photo { width: 400px; height: 640px; background: url("photo_social.jpg") center / cover no-repeat; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="eyebrow">Field typology · Causal ML · Rwanda</div>
+    <h1>Who responds to Urea?</h1>
+    <p class="sub">Clustering, mixed models, a power simulation and a causal forest test whether some maize fields gain more from extra Urea. The answer is one recommendation, and a decision tool.</p>
+    <div class="stats">
+      <div class="stat"><div class="num">+0.49–0.59 t/ha</div><div class="lab">from 100 kg/ha Urea at V6, in every field type</div></div>
+      <div class="divider"></div>
+      <div class="stat"><div class="num white">−9%</div><div class="lab">net benefit if advice is tailored by field type</div></div>
+    </div>
+    <div class="foot"><span>github.com/Vin-Okumu/maize-urea-response-typology</span><span>Synthetic data mirroring a three-season trial</span></div>
+  </div>
+  <div class="photo"></div>
+</body>
+</html>

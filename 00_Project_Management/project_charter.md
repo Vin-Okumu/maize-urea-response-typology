@@ -147,7 +147,7 @@ Measured in notebook 01 before the feature sets were fixed:
 | 5 | Targeting economics: uniform vs. targeted policy | `03_Report/tables/policy_comparison.csv` |
 | 6 | Field-type classifier and updated decision tool | `src/`, `03_Report/decision_tool/index.html` |
 | 7 | Trial-placement recommendations | `03_Report/analysis_report.md` |
-| 8 | Analysis report and client deck | `03_Report/analysis_report.md`, `03_Report/reports/` |
+| 8 | Analysis report and client deck | [`03_Report/analysis_report.md`](../03_Report/analysis_report.md) (done); client deck in `03_Report/reports/` (to come) |
 | 9 | Reproducible pipeline and tests on synthetic data | `run_pipeline.py`, `tests/` |
 
 ## 8. Approach and milestones
