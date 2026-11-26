@@ -77,7 +77,7 @@ To use it, download [`index.html`](03_Report/decision_tool/index.html) and open 
 2. **Watch the fertilizer subsidy and maize prices.** If Urea gets much dearer or maize much cheaper, the advice may stop paying, high-fertility fields first. The tool lets officers check.
 3. **If you want to know more, design the next trial for it.** About four times as many high-fertility fields would show whether they respond differently. Advice for individual fields would need several test plots per field, not just more farms.
 
-## The honest limits
+## Limitations
 
 * The numbers come from **synthetic data**, built so that every field responds the same way. On the real trial data, the same steps might find differences.
 * Each field had **one test plot per treatment**, so any single field's result is noisy. Advice field by field isn't possible with this design.
