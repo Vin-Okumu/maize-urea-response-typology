@@ -99,7 +99,7 @@ To use it, download [`index.html`](03_Report/decision_tool/index.html) and open 
 | 📝 [Changelog](CHANGELOG.md) | Every change, version by version |
 
 <details>
-<summary><b>Mmethods at a glance</b></summary>
+<summary><b>Methods at a glance</b></summary>
 
 <br>
 
