@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 · November 2026
+
+Notebook 05, Urea response by field.
+
+- Part A, known-truth simulation and power: extra gain injected into D plots of the smallest type, 100 repetitions per δ. Minimum detectable difference ≈ 0.49 t/ha at 80% power, false-positive rate 3%.
+- **Method change, disclosed in the notebook:** the agreed plan resampled fields with replacement. That gave a 37% false-positive rate at δ = 0, because duplicated fields look independent and resamples keep chance differences. Repetitions now shuffle field-type labels across fields. The rejected results are kept in `nb05_power_bootstrap_rejected.csv`.
+- Part B, field-level response: a cross-fitted causal forest (econml) for D vs. A, with a calibration test (BLP), group gains (GATES) and Qini curves, checked first on an injected pattern. It fails the check at +1.0 t/ha and passes from +1.5 t/ha, so the real-data result is reported as uninformative; real-data predictions point the wrong way out of sample.
+- SHAP: econml's built-in SHAP did not reconstruct the forest's predictions (errors up to 1.3 t/ha). It is replaced by shap's permutation explainer on the predictions, whose additivity is checked in the notebook.
+- `response.py`: injection, label shuffle, power simulation and summary, minimum detectable difference, causal forest and cross-fitting, observed gains, calibration test, group gains, Qini, verdict, checked SHAP.
+- `run_pipeline.py` runs step 5 (the power simulation is skipped with `--fast`).
+- Notebooks are now executed with the `maize-typology` kernel named explicitly; the generic kernel label had started the base Python, which lacks econml.
+
 ## 0.5.0 · November 2026
 
 Notebook 04, Urea response by field type (the first notebook to use yield).

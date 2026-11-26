@@ -1,0 +1,20 @@
+{
+  "data": "sample",
+  "power": {
+    "0.0": 0.03,
+    "0.25": 0.26,
+    "0.5": 0.82,
+    "0.75": 1.0,
+    "1.0": 1.0
+  },
+  "false_positive_rate_delta_0": 0.03,
+  "minimum_detectable_difference_tha": 0.491,
+  "method_check_passed": false,
+  "real_data_heterogeneity": false,
+  "real_data_result_informative": false,
+  "calibration_slope_sim": 1.105,
+  "calibration_p_sim": 0.0538,
+  "calibration_slope_real": -1.65,
+  "calibration_p_real": 0.0392,
+  "mean_observed_gain_D_vs_A": 0.548
+}

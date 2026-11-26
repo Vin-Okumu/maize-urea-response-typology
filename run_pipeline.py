@@ -2,7 +2,7 @@
 
     python run_pipeline.py                 # real data if 01_Data/raw/ has it, else the synthetic sample
     python run_pipeline.py --data sample   # force the synthetic sample
-    python run_pipeline.py --fast          # skip the bootstrap validation step
+    python run_pipeline.py --fast          # skip the slow steps (bootstrap validation, power simulation)
 
 Steps follow the project charter: prepare -> typology -> validate -> response by type
 -> response by field -> targeting economics -> classifier and decision tool.
@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
 PLANNED_STEPS = [
-    ("5. Response by field", "notebook 05"),
     ("6. Targeting economics", "notebook 06"),
     ("7. Classifier and decision tool", "notebook 07"),
 ]
@@ -30,7 +29,7 @@ PLANNED_STEPS = [
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evergreen field typology and Urea-response pipeline")
     parser.add_argument("--data", choices=["raw", "sample"], help="data source (default: auto)")
-    parser.add_argument("--fast", action="store_true", help="skip the bootstrap validation (a few minutes)")
+    parser.add_argument("--fast", action="store_true", help="skip the bootstrap validation and the power simulation")
     args = parser.parse_args()
     if args.data:
         os.environ["MAIZE_DATA"] = args.data
@@ -131,6 +130,22 @@ def main() -> None:
         p_main = tests.loc[0, "p_value"]
         p_excl = tests.loc[1, "p_value"]
         step(f"4. Response by field type: field type x treatment p = {p_main:.3f} (without flagged plot {p_excl:.3f})")
+
+        # 5. Response by field (notebook 05) ------------------------------------------------
+        if args.fast:
+            step("5a. Power simulation: skipped (--fast)")
+        else:
+            power = rs.power_summary(rs.power_simulation(df_x))
+            power.to_csv(out.tables / "nb05_power.csv", index=False)
+            mdd = rs.minimum_detectable(power)
+            step(f"5a. Power simulation: false-positive rate {power.loc[0, 'power']:.0%}, "
+                 f"minimum detectable difference {mdd:.2f} t/ha")
+        Xf = rs.cate_design(feature_tables["core"])
+        sim = rs.field_level_analysis(rs.inject_known_response(df_x, 1.0), Xf)
+        real = rs.field_level_analysis(df, Xf)
+        verdict = ("real differences" if real["heterogeneity"] else "no real differences") + (
+            "" if sim["heterogeneity"] else " (uninformative: method check failed at +1.0 t/ha)")
+        step(f"5b. Response by field: {verdict}")
 
     for name, source in PLANNED_STEPS:
         step(f"{name}: not built yet ({source})")

@@ -168,6 +168,8 @@ Measured in notebook 01 before the feature sets were fixed:
 
 **Phase 4 result.** No credible evidence that the response to Urea differs between field types. The main test is p = 0.047 with the flagged 55 t/ha plot and p = 0.385 without it. D adds 0.49–0.59 t/ha in every type, and no grouping's interaction is worth its parameters *[NB04 Findings]*. Comparing groupings now uses the AIC gain from the interaction rather than whole-model AIC, a change made before write-up and explained in notebook 04.
 
+**Phase 5 result.** The trial can detect about 0.49 t/ha of extra gain from D in the smallest field type (80% power, 3% false-positive rate). The field-level causal forest fails its method check at +1.0 t/ha (it passes from +1.5 t/ha), so its real-data result is uninformative, as rule 6 requires; its predictions point the wrong way on held-out fields. Two changes are explained in notebook 05. The power repetitions shuffle field-type labels instead of resampling fields, because resampling gave a 37% false-positive rate. SHAP uses a model-agnostic explainer, because econml's built-in values did not reconstruct the predictions *[NB05]*.
+
 ## 9. Assumptions
 
 1. **Project 1's cleaning holds.** The combined dataset, flags and treatment coding from `maize-yield-optimization` are used as they are.

@@ -44,6 +44,8 @@ Success measures, scope, risks and decision points are in the [charter](00_Proje
 
 **Response by field type (notebook 04).** **100 kg/ha at V6 (D) adds 0.49–0.59 t/ha in every field type**, close to project 1's +0.55 t/ha overall. The pre-specified field type × treatment test reaches p = 0.047, but only because of one implausible 55 t/ha plot; without it, p = 0.385. No grouping (field type, mega-environment or agro-zone) lets the response differ enough to be worth the extra parameters. There is no credible evidence that response to Urea differs between field types, so project 1's single recommendation holds for all of them. *[NB04 Findings]*
 
+**Response by field (notebook 05).** A known-truth simulation shows the trial **could detect about 0.49 t/ha of extra gain** from D in the smallest field type (80% power, 3% false-positive rate), so differences of half a tonne or more would most likely have been seen. A causal forest looking for differences field by field needs about 1.5 t/ha to pass its own check, and on the real data its predictions point the wrong way. In a trial of this size, testing a few groups chosen in advance is far more sensitive than searching field by field. The simulation's first version gave a 37% false-positive rate; the notebook explains the fix. *[NB05 Findings]*
+
 ## Notebooks
 
 | Notebook | Objective | What's inside | Status |
@@ -52,7 +54,7 @@ Success measures, scope, risks and decision points are in the [charter](00_Proje
 | [02 Field typology](02_Notebooks/02_field_typology.ipynb) | 1 | k-prototypes, PAM on Gower distance, FAMD + HDBSCAN; gap statistic; agro-zone sensitivity | **done** |
 | [03 Typology validation](02_Notebooks/03_typology_validation.ipynb) | 1 | Bootstrap stability, season hold-out, comparison with agro-zone and mega-environment, phase 3 gate, type profiles | **done** |
 | [04 Response by field type](02_Notebooks/04_response_by_field_type.ipynb) | 2 | Mixed model with field type × treatment; gains by type; field type vs. mega-environment and agro-zone; sensitivity to the flagged yield | **done** |
-| [05 Response by field](02_Notebooks/05_field_level_response.ipynb) | 2 | Known-truth simulation, causal forest / DR-learner, SHAP, Qini curves | planned |
+| [05 Response by field](02_Notebooks/05_field_level_response.ipynb) | 2 | Known-truth simulation and power, causal forest with calibration test, group gains, Qini curves, SHAP | **done** |
 | [06 Targeting economics](02_Notebooks/06_targeting_economics.ipynb) | 3 | Value-cost ratio by type, uniform vs. targeted policy, trial priorities | planned |
 | [07 Classifier and advisory](02_Notebooks/07_field_classifier_and_advisory.ipynb) | 3 | Field-type classifier, updated decision tool | planned |
 
