@@ -1,0 +1,5 @@
+data,test,lr_statistic,df,p_value
+all plots (main),field type x treatment,12.772436388051574,6,0.04679542169866655
+without flagged plot,field type x treatment,6.352322933451433,6,0.3849011132129243
+all plots (main),field type x treatment beyond mega-environment,12.203503770120733,6,0.057579854123932295
+without flagged plot,field type x treatment beyond mega-environment,13.531159655656666,6,0.03533511105539047

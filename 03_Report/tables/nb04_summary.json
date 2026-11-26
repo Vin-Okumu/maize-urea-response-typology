@@ -1,0 +1,58 @@
+{
+  "data": "sample",
+  "main_test_p": 0.0468,
+  "main_test_p_without_flagged": 0.3849,
+  "beyond_meg_env_p": 0.0576,
+  "beyond_meg_env_p_without_flagged": 0.0353,
+  "aic_gain_from_interaction": {
+    "field type": 0.77,
+    "mega-environment": -2.64,
+    "agro-zone": -17.67
+  },
+  "aic_gain_from_interaction_without_flagged": {
+    "field type": -5.65,
+    "mega-environment": -11.93,
+    "agro-zone": -23.24
+  },
+  "D_vs_A_by_type": {
+    "type 0": {
+      "gain_tha": 0.514,
+      "ci_low": 0.156,
+      "ci_high": 0.872,
+      "p_holm": 0.044
+    },
+    "type 1": {
+      "gain_tha": 0.586,
+      "ci_low": 0.306,
+      "ci_high": 0.867,
+      "p_holm": 0.001
+    },
+    "type 2": {
+      "gain_tha": 0.494,
+      "ci_low": -0.018,
+      "ci_high": 1.007,
+      "p_holm": 0.412
+    }
+  },
+  "D_vs_A_by_type_without_flagged": {
+    "type 0": {
+      "gain_tha": 0.513,
+      "ci_low": 0.317,
+      "ci_high": 0.709,
+      "p_holm": 0.0
+    },
+    "type 1": {
+      "gain_tha": 0.586,
+      "ci_low": 0.433,
+      "ci_high": 0.74,
+      "p_holm": 0.0
+    },
+    "type 2": {
+      "gain_tha": 0.494,
+      "ci_low": 0.213,
+      "ci_high": 0.775,
+      "p_holm": 0.005
+    }
+  },
+  "icc": 0.463
+}

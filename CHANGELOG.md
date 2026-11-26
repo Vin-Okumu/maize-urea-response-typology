@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 · November 2026
+
+Notebook 04, Urea response by field type (the first notebook to use yield).
+
+- Mixed models (field random intercept, ML) with field type × treatment, the charter's pre-specified main test; gains of B, C, D over A and D over C per type, Holm-corrected; comparison with mega-environment and agro-zone; nested test of field type beyond mega-environment; a model-free paired cross-check; every result with and without the flagged 55 t/ha plot.
+- Result: the main test is nominally significant (p = 0.047) only because of the flagged plot (p = 0.385 without it). D's gain is 0.49–0.59 t/ha in every type. No grouping's interaction is worth its parameters.
+- Rule 3 (comparing groupings) was refined before write-up: it now compares the AIC gain from the interaction, because whole-model AIC mostly rewards explaining yield level. The notebook states this.
+- `response.py`: response frame, mixed-model fitting (statsmodels default optimiser, as in project 1; L-BFGS hit a singular Hessian), LR tests, grouping comparison, cell-means gains with Holm correction, paired gains, variance share.
+- `run_pipeline.py` runs the response step and now also writes `field_typology.csv` in the validation step.
+- Tests that simulate data with and without a field-type difference in response.
+
 ## 0.4.0 · November 2026
 
 Notebook 03, typology validation.

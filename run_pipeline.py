@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
 PLANNED_STEPS = [
-    ("4. Response by field type", "notebook 04"),
     ("5. Response by field", "notebook 05"),
     ("6. Targeting economics", "notebook 06"),
     ("7. Classifier and decision tool", "notebook 07"),
@@ -35,6 +34,9 @@ def main() -> None:
     args = parser.parse_args()
     if args.data:
         os.environ["MAIZE_DATA"] = args.data
+
+    import numpy as np
+    import pandas as pd
 
     from typology import config, data
 
@@ -95,7 +97,40 @@ def main() -> None:
         v["holdout"].to_csv(out.tables / "nb03_season_holdout.csv", index=False)
         v["comparison"].to_csv(out.tables / "nb03_comparators.csv", index=False)
         (out.tables / "nb03_gate.json").write_text(json.dumps(v["gate"], indent=2, default=float))
-        step(f"3. Typology validation: {v['gate']['outcome']}; forward: {v['gate']['forward']}")
+        gate = v["gate"]
+        typ = info[["season", "meg_env", config.AGZONE]].copy()
+        typ["field_type"] = labels[gate["forward"]] if gate["typology_adds_value"] else np.nan
+        typ["field_type_source"] = (gate["forward"] if gate["typology_adds_value"]
+                                    else "none (gate outcome: " + gate["outcome"] + ")")
+        typ.reset_index().to_csv(out.processed / "field_typology.csv", index=False)
+        step(f"3. Typology validation: {gate['outcome']}; forward: {gate['forward']}")
+
+    # 4. Response by field type (notebook 04) -----------------------------------------------
+    from typology import response as rs
+
+    typology_path = out.processed / "field_typology.csv"
+    if not typology_path.exists():
+        step("4. Response by field type: skipped (no field_typology.csv; run without --fast once)")
+    else:
+        df = rs.response_frame(combined, pd.read_csv(typology_path))
+        df_x = df[~df["flag_implausible_yield"]]
+        tests, gains, groupings = [], [], []
+        for label, d in (("all plots (main)", df), ("without flagged plot", df_x)):
+            main_t, beyond_t = rs.interaction_test(d, "field_type"), rs.added_beyond(d)
+            tests += [{"data": label, "test": "field type x treatment", **{k: main_t[k] for k in ("lr_statistic", "df", "p_value")}},
+                      {"data": label, "test": "field type x treatment beyond mega-environment",
+                       **{k: beyond_t[k] for k in ("lr_statistic", "df", "p_value")}}]
+            gains.append(rs.gains_by_group(d, "field_type").assign(data=label))
+            groupings.append(rs.compare_groupings(d).assign(data=label))
+        tests = pd.DataFrame(tests)
+        # same row order as notebook 04 (main test for both data versions, then the nested test)
+        tests = tests.sort_values("test", kind="stable", key=lambda s: s.str.contains("beyond")).reset_index(drop=True)
+        tests.to_csv(out.tables / "nb04_interaction_tests.csv", index=False)
+        pd.concat(gains).to_csv(out.tables / "nb04_response_by_type.csv", index=False)
+        pd.concat(groupings).to_csv(out.tables / "nb04_grouping_comparison.csv", index=False)
+        p_main = tests.loc[0, "p_value"]
+        p_excl = tests.loc[1, "p_value"]
+        step(f"4. Response by field type: field type x treatment p = {p_main:.3f} (without flagged plot {p_excl:.3f})")
 
     for name, source in PLANNED_STEPS:
         step(f"{name}: not built yet ({source})")

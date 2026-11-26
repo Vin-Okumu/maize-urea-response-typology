@@ -166,6 +166,8 @@ Measured in notebook 01 before the feature sets were fixed:
 
 **Gate outcome: passed.** k-prototypes k = 3 is stable (weakest type 0.98), holds for the 22B hold-out (ARI 1.00) and is not agro-zone in disguise (ARI 0.18). Its three types are defined by the farmer's fertility rating and altitude. It goes to phase 4 with mega-environment and agro-zone as comparators *[NB03 §6, Findings]*.
 
+**Phase 4 result.** No credible evidence that the response to Urea differs between field types. The main test is p = 0.047 with the flagged 55 t/ha plot and p = 0.385 without it. D adds 0.49–0.59 t/ha in every type, and no grouping's interaction is worth its parameters *[NB04 Findings]*. Comparing groupings now uses the AIC gain from the interaction rather than whole-model AIC, a change made before write-up and explained in notebook 04.
+
 ## 9. Assumptions
 
 1. **Project 1's cleaning holds.** The combined dataset, flags and treatment coding from `maize-yield-optimization` are used as they are.
