@@ -2,6 +2,7 @@
 
     python run_pipeline.py                 # real data if 01_Data/raw/ has it, else the synthetic sample
     python run_pipeline.py --data sample   # force the synthetic sample
+    python run_pipeline.py --fast          # skip the bootstrap validation step
 
 Steps follow the project charter: prepare -> typology -> validate -> response by type
 -> response by field -> targeting economics -> classifier and decision tool.
@@ -20,7 +21,6 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
 PLANNED_STEPS = [
-    ("3. Typology validation", "notebook 03"),
     ("4. Response by field type", "notebook 04"),
     ("5. Response by field", "notebook 05"),
     ("6. Targeting economics", "notebook 06"),
@@ -31,6 +31,7 @@ PLANNED_STEPS = [
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evergreen field typology and Urea-response pipeline")
     parser.add_argument("--data", choices=["raw", "sample"], help="data source (default: auto)")
+    parser.add_argument("--fast", action="store_true", help="skip the bootstrap validation (a few minutes)")
     args = parser.parse_args()
     if args.data:
         os.environ["MAIZE_DATA"] = args.data
@@ -78,6 +79,23 @@ def main() -> None:
     candidates.to_csv(out.tables / "nb02_typology_candidates.csv", index=False)
     short = candidates.loc[candidates["shortlisted"]].sort_values("rank")["candidate"].tolist()
     step(f"2. Field typology: {len(candidates)} candidates, shortlisted {', '.join(short)}")
+
+    # 3. Typology validation (notebook 03) -------------------------------------------------
+    if args.fast:
+        step("3. Typology validation: skipped (--fast)")
+    else:
+        import json
+
+        info = feature_tables[d1["main_feature_set"]].set_index(config.FIELD_ID).loc[X.index]
+        sl = candidates.loc[candidates["shortlisted"]].sort_values("rank")
+        sl_records = [{"candidate": r.candidate, "method": r.method, "k": int(r.k)} for r in sl.itertuples()]
+        v = ty.validate_shortlist(X, D, sl_records, labels, info["season"], info[config.AGZONE].to_numpy(),
+                                  info["meg_env"].to_numpy())
+        v["stability"].to_csv(out.tables / "nb03_stability.csv", index=False)
+        v["holdout"].to_csv(out.tables / "nb03_season_holdout.csv", index=False)
+        v["comparison"].to_csv(out.tables / "nb03_comparators.csv", index=False)
+        (out.tables / "nb03_gate.json").write_text(json.dumps(v["gate"], indent=2, default=float))
+        step(f"3. Typology validation: {v['gate']['outcome']}; forward: {v['gate']['forward']}")
 
     for name, source in PLANNED_STEPS:
         step(f"{name}: not built yet ({source})")

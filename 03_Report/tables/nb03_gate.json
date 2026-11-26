@@ -1,0 +1,36 @@
+{
+  "candidates": [
+    {
+      "candidate": "PAM k=6",
+      "weakest_jaccard": 0.5422997334256163,
+      "holdout_ari_22B": 0.6368349177306657,
+      "silhouette": 0.2875451847274998,
+      "passes_stability": false,
+      "passes_holdout": true,
+      "passes_gate": false
+    },
+    {
+      "candidate": "PAM k=5",
+      "weakest_jaccard": 0.40242478528309084,
+      "holdout_ari_22B": 0.5281764998279356,
+      "silhouette": 0.25822173176615476,
+      "passes_stability": false,
+      "passes_holdout": false,
+      "passes_gate": false
+    },
+    {
+      "candidate": "k-prototypes k=3",
+      "weakest_jaccard": 0.9767990253909207,
+      "holdout_ari_22B": 1.0,
+      "silhouette": 0.21780234167632917,
+      "passes_stability": true,
+      "passes_holdout": true,
+      "passes_gate": true
+    }
+  ],
+  "winner": "k-prototypes k=3",
+  "winner_ari_with_agzone": 0.18015667916767591,
+  "outcome": "typology passes",
+  "forward": "k-prototypes k=3",
+  "typology_adds_value": true
+}

@@ -164,6 +164,8 @@ Measured in notebook 01 before the feature sets were fixed:
 
 **Gate after phase 3:** if no stable typology emerges (Jaccard < 0.6 for every candidate), objective 2 continues using mega-environment and the measured field variables directly. The report will state that clustering did not add value.
 
+**Gate outcome: passed.** k-prototypes k = 3 is stable (weakest type 0.98), holds for the 22B hold-out (ARI 1.00) and is not agro-zone in disguise (ARI 0.18). Its three types are defined by the farmer's fertility rating and altitude. It goes to phase 4 with mega-environment and agro-zone as comparators *[NB03 §6, Findings]*.
+
 ## 9. Assumptions
 
 1. **Project 1's cleaning holds.** The combined dataset, flags and treatment coding from `maize-yield-optimization` are used as they are.

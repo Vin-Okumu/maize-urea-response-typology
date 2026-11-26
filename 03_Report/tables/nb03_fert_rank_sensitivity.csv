@@ -1,0 +1,4 @@
+candidate,ARI with vs without fertility rating,silhouette without (own distance)
+PAM k=6,0.9704772168601065,0.3227577265494139
+PAM k=5,1.0,0.2896361561882841
+k-prototypes k=3,0.37575306368260253,0.14027510357032766

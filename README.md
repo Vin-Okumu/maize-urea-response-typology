@@ -40,13 +40,15 @@ Success measures, scope, risks and decision points are in the [charter](00_Proje
 
 **Field typology (notebook 02).** Three methods were compared on one yardstick. Structure is weak (silhouettes of 0.29 or lower in the 3–6 range) and the methods don't agree (best ARI 0.31). Each method's types follow mostly one feature. With agro-zone included, PAM's types largely reproduce the agro-zones (ARI up to 0.72); without it, they follow soil colour. Three candidates go to the stability tests: PAM k = 6, PAM k = 5 and k-prototypes k = 3. Notebook 03 will also compare them with simply using agro-zone as the grouping. *[NB02 Findings]*
 
+**Typology validation (notebook 03).** Only **k-prototypes k = 3** is stable (weakest type: bootstrap Jaccard 0.98) and holds for a season left out (22B hold-out ARI 1.00). It overlaps little with agro-zone (ARI 0.18), so it passes the phase 3 gate and goes forward to the response analysis. The PAM candidates fail: their stable parts are single agro-zones. The three types follow two simple rules: fields the farmer rates *high* fertility; other fields above about 1,880 m; other fields below it. An extension officer can apply that with a GPS reading and one question. *[NB03 Findings]*
+
 ## Notebooks
 
 | Notebook | Objective | What's inside | Status |
 |---|:---:|---|:---:|
 | [01 Feature design](02_Notebooks/01_feature_design.ipynb) | 1 | Field variables, missingness by season, category merges, agro-zone overlap, fertility rating vs. pH | **done** |
 | [02 Field typology](02_Notebooks/02_field_typology.ipynb) | 1 | k-prototypes, PAM on Gower distance, FAMD + HDBSCAN; gap statistic; agro-zone sensitivity | **done** |
-| [03 Typology validation](02_Notebooks/03_typology_validation.ipynb) | 1 | Bootstrap stability, season hold-out, overlap with mega-environments, type profiles | planned |
+| [03 Typology validation](02_Notebooks/03_typology_validation.ipynb) | 1 | Bootstrap stability, season hold-out, comparison with agro-zone and mega-environment, phase 3 gate, type profiles | **done** |
 | [04 Response by field type](02_Notebooks/04_response_by_field_type.ipynb) | 2 | Mixed model with field type × treatment; field type vs. mega-environment | planned |
 | [05 Response by field](02_Notebooks/05_field_level_response.ipynb) | 2 | Known-truth simulation, causal forest / DR-learner, SHAP, Qini curves | planned |
 | [06 Targeting economics](02_Notebooks/06_targeting_economics.ipynb) | 3 | Value-cost ratio by type, uniform vs. targeted policy, trial priorities | planned |

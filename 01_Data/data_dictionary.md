@@ -40,6 +40,17 @@ The merges and decisions are recorded in [`03_Report/tables/nb01_decisions.json`
 
 The shortlist and its ranking are in [`03_Report/tables/nb02_shortlist.json`](../03_Report/tables/nb02_shortlist.json).
 
+## `field_typology.csv`: one row per field-season (notebook 03): the groupings for notebook 04
+
+| Column | Meaning |
+|---|---|
+| `field_season_id`, `season` | Field + season |
+| `meg_env`, `agzone` | Existing groupings, the comparators |
+| `field_type` | Type from the typology that passed the phase 3 gate (empty if none passed) |
+| `field_type_source` | Which candidate the types come from (here `k-prototypes k=3`) |
+
+Type descriptions are in [`03_Report/tables/nb03_type_profiles.csv`](../03_Report/tables/nb03_type_profiles.csv) and the gate decision in [`nb03_gate.json`](../03_Report/tables/nb03_gate.json).
+
 ## `field_response.csv`: one row per field-season (`data.response_table`)
 
 | Column | Meaning |

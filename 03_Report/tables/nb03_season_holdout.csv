@@ -1,0 +1,10 @@
+candidate,holdout_season,train_fields,test_fields,ari_holdout_vs_full,gated
+PAM k=6,21A,271,126,0.47986065301700814,False
+PAM k=6,22A,204,193,0.41165031119225226,False
+PAM k=6,22B,319,78,0.6368349177306657,True
+PAM k=5,21A,271,126,0.2364860188261351,False
+PAM k=5,22A,204,193,0.5241396927650177,False
+PAM k=5,22B,319,78,0.5281764998279356,True
+k-prototypes k=3,21A,271,126,0.9726088304733529,False
+k-prototypes k=3,22A,204,193,1.0,False
+k-prototypes k=3,22B,319,78,1.0,True

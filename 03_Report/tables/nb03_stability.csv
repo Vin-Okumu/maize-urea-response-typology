@@ -1,0 +1,15 @@
+candidate,type,fields,mean_jaccard,share_dissolved,band
+PAM k=6,0,81,0.6413815917251139,0.15,weak pattern
+PAM k=6,1,76,0.5422997334256163,0.475,not stable
+PAM k=6,2,51,0.9537774933745333,0.04,stable
+PAM k=6,3,65,0.6496946371759109,0.16,weak pattern
+PAM k=6,4,52,0.5512159269625826,0.46,not stable
+PAM k=6,5,72,0.8314810378710922,0.025,stable
+PAM k=5,0,90,0.6318977786201745,0.295,weak pattern
+PAM k=5,1,104,0.5030457335765208,0.5,not stable
+PAM k=5,2,60,0.7593716287619979,0.16,stable
+PAM k=5,3,74,0.541107956955006,0.355,not stable
+PAM k=5,4,69,0.40242478528309084,0.7,not stable
+k-prototypes k=3,0,128,0.9767990253909207,0.0,stable
+k-prototypes k=3,1,207,0.985215870858724,0.0,stable
+k-prototypes k=3,2,62,1.0,0.0,stable

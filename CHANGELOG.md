@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 · November 2026
+
+Notebook 03, typology validation.
+
+- Notebook 03 tests the three shortlisted candidates with 200-resample bootstrap stability (Hennig's clusterwise Jaccard), season hold-out, comparison with agro-zone and mega-environment, and a refit without the fertility rating. The phase 3 gate (rules fixed in advance) passes **k-prototypes k = 3**, which goes forward to notebook 04 with mega-environment and agro-zone as comparators.
+- `typology.py`: bootstrap stability, stability bands, season hold-out, nearest-prototype assignment for k-prototypes, comparison with existing groupings, gate decision, `validate_shortlist`, plain-language group descriptions.
+- Fix: k-prototypes no longer produces missing values when a feature is constant in the data it is fitted on.
+- `run_pipeline.py` runs the validation step; `--fast` skips it.
+- Tests for stability, hold-out and every branch of the gate.
+
 ## 0.3.0 · November 2026
 
 Notebook 02, field typology.

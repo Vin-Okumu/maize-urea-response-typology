@@ -267,11 +267,21 @@ def fit_kprototypes(X: pd.DataFrame, k: int, seed: int = config.RANDOM_STATE) ->
 
     Z = X.copy()
     num = [c for c in X.columns if c in CLUSTER_NUMERIC]
-    Z[num] = (Z[num] - Z[num].mean()) / Z[num].std()
+    mean, std = Z[num].mean(), Z[num].std().replace(0, 1)  # a constant feature stays at 0, not NaN
+    Z[num] = (Z[num] - mean) / std
     cat_idx = [X.columns.get_loc(c) for c in categorical_columns(X)]
     model = KPrototypes(n_clusters=k, init="Cao", n_init=config.KPROTO_N_INIT, random_state=seed)
     labels = model.fit_predict(Z.to_numpy(dtype=object), categorical=cat_idx)
-    return {"labels": np.asarray(labels), "cost": float(model.cost_), "gamma": float(model.gamma)}
+    return {"labels": np.asarray(labels), "cost": float(model.cost_), "gamma": float(model.gamma),
+            "model": model, "mean": mean, "std": std, "cat_idx": cat_idx}
+
+
+def predict_kprototypes(fit: dict, X_new: pd.DataFrame) -> np.ndarray:
+    """Assign new fields to the nearest prototype, scaled with the training fields' mean and SD."""
+    Z = X_new.copy()
+    num = list(fit["mean"].index)
+    Z[num] = (Z[num] - fit["mean"]) / fit["std"]
+    return np.asarray(fit["model"].predict(Z.to_numpy(dtype=object), categorical=fit["cat_idx"]))
 
 
 def famd_coordinates(X: pd.DataFrame, inertia: float = config.FAMD_INERTIA) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -445,10 +455,12 @@ def profile_table(X: pd.DataFrame, labels: np.ndarray) -> pd.DataFrame:
     and the most common level of each categorical feature (with its share)."""
     df = X.copy()
     df["type"] = labels
-    df = df[df["type"] >= 0]
+    if pd.api.types.is_numeric_dtype(df["type"]):
+        df = df[df["type"] >= 0]  # -1 = HDBSCAN noise
     rows = []
     for t, g in df.groupby("type"):
-        row = {"type": int(t), "fields": len(g), "median_alt_m": g["alt_m"].median(),
+        row = {"type": t, "fields": len(g), "median_alt_m": g["alt_m"].median(),
+               "alt_min_m": g["alt_m"].min(), "alt_max_m": g["alt_m"].max(),
                "median_slope_pct": g["slope_pct"].median(), "share_high_fertility": (g["fert_rank_code"] > 0).mean()}
         for c in categorical_columns(X):
             top = g[c].value_counts(normalize=True)
@@ -457,22 +469,180 @@ def profile_table(X: pd.DataFrame, labels: np.ndarray) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-# =========================================================================== phase 3: planned
-def bootstrap_stability(features: pd.DataFrame, method: str, k: int, n_boot: int) -> pd.DataFrame:
-    """Jaccard similarity of each type across bootstrap resamples. Notebook 03."""
-    raise NotImplementedError("Phase 3, notebook 03")
+# =========================================================================== phase 3: validation
+def _fit_labels(method: str, k: int, X: pd.DataFrame, D: np.ndarray) -> np.ndarray:
+    if method == "PAM":
+        return fit_pam(D, k)["labels"]
+    if method == "k-prototypes":
+        return fit_kprototypes(X, k)["labels"]
+    raise ValueError(f"Stability is defined for PAM and k-prototypes, not {method}")
 
 
-def season_holdout(fields: pd.DataFrame, method: str, k: int) -> pd.DataFrame:
-    """Learn types on 21A + 22A, assign 22B fields, and compare with clustering all seasons. Notebook 03."""
-    raise NotImplementedError("Phase 3, notebook 03")
+def bootstrap_stability(X: pd.DataFrame, D: np.ndarray, method: str, k: int, labels: np.ndarray,
+                        n_boot: int = config.N_BOOTSTRAP, seed: int = config.RANDOM_STATE) -> pd.DataFrame:
+    """Clusterwise Jaccard stability (Hennig 2007, as in R's fpc::clusterboot).
+
+    Each bootstrap resample draws the fields with replacement and refits the method. For every
+    original type, the Jaccard similarity with its best-matching type in the refit is computed
+    over the fields that were drawn. Returns one row per original type with the mean Jaccard and
+    the share of resamples in which the type dissolved (best Jaccard below 0.5).
+    """
+    rng = np.random.default_rng(seed)
+    labels = np.asarray(labels)
+    types = np.unique(labels)
+    jac = np.full((n_boot, len(types)), np.nan)
+    for b in range(n_boot):
+        idx = rng.choice(len(labels), size=len(labels), replace=True)
+        boot = _fit_labels(method, k, X.iloc[idx], D[np.ix_(idx, idx)])
+        # one label per drawn field (first occurrence)
+        uniq, first = np.unique(idx, return_index=True)
+        boot_of = boot[first]
+        orig_of = labels[uniq]
+        for j, t in enumerate(types):
+            in_t = orig_of == t
+            if not in_t.any():
+                continue
+            best = 0.0
+            for u in np.unique(boot_of):
+                in_u = boot_of == u
+                best = max(best, (in_t & in_u).sum() / (in_t | in_u).sum())
+            jac[b, j] = best
+    return pd.DataFrame({
+        "type": types, "fields": [int((labels == t).sum()) for t in types],
+        "mean_jaccard": np.nanmean(jac, axis=0),
+        "share_dissolved": np.nanmean(jac < 0.5, axis=0),
+    })
 
 
-def compare_with_labels(types: pd.Series, labels: pd.Series) -> dict:
-    """Adjusted Rand index and cross-tabulation against mega-environment or agro-zone. Notebook 03."""
-    raise NotImplementedError("Phase 3, notebook 03")
+def stability_band(jaccard: float) -> str:
+    """Hennig's interpretation, with the charter's target (0.75) and gate (0.60)."""
+    if jaccard >= config.STABILITY_TARGET_JACCARD:
+        return "stable"
+    if jaccard >= config.STABILITY_GATE_JACCARD:
+        return "weak pattern"
+    return "not stable"
 
 
-def profile_types(fields: pd.DataFrame, types: pd.Series) -> pd.DataFrame:
-    """Plain-language profile of each type (size, typical altitude, soil, slope). Notebook 03."""
-    raise NotImplementedError("Phase 3, notebook 03")
+def season_holdout(X: pd.DataFrame, D: np.ndarray, seasons: pd.Series, method: str, k: int,
+                   labels: np.ndarray, holdout: str) -> dict:
+    """Fit on the other seasons, assign the held-out season's fields to the nearest medoid
+    (PAM, on the full Gower distance) or prototype (k-prototypes), and compare with the types
+    those fields get when all seasons are clustered together (ARI)."""
+    from sklearn.metrics import adjusted_rand_score
+
+    test = (seasons == holdout).to_numpy()
+    train_idx, test_idx = np.flatnonzero(~test), np.flatnonzero(test)
+    if method == "PAM":
+        fit = fit_pam(D[np.ix_(train_idx, train_idx)], k)
+        medoids = train_idx[fit["medoids"]]
+        assigned = np.argmin(D[np.ix_(test_idx, medoids)], axis=1)
+    elif method == "k-prototypes":
+        fit = fit_kprototypes(X.iloc[train_idx], k)
+        assigned = predict_kprototypes(fit, X.iloc[test_idx])
+    else:
+        raise ValueError(method)
+    full = np.asarray(labels)[test_idx]
+    return {"holdout_season": holdout, "train_fields": len(train_idx), "test_fields": len(test_idx),
+            "ari_holdout_vs_full": float(adjusted_rand_score(full, assigned))}
+
+
+def compare_with_labels(D: np.ndarray, groupings: dict[str, np.ndarray], references: dict[str, np.ndarray]) -> pd.DataFrame:
+    """Each grouping on the common yardstick (silhouette on the Gower distance, size of the
+    smallest group) and its agreement (ARI) with each reference grouping."""
+    from sklearn.metrics import adjusted_rand_score
+
+    rows = []
+    for name, lab in groupings.items():
+        lab = np.asarray(lab)
+        s = score_labels(D, pd.factorize(lab)[0])
+        row = {"grouping": name, "groups": s["n_types"], "silhouette": s["silhouette"],
+               "smallest_group": s["min_type_size"]}
+        for ref, ref_lab in references.items():
+            row[f"ARI vs {ref}"] = float(adjusted_rand_score(ref_lab, lab))
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def gate_decision(candidates: pd.DataFrame, ari_with_agzone: dict[str, float]) -> dict:
+    """Phase 3 gate, with the rules fixed before notebook 03 was run.
+
+    ``candidates``: one row per candidate with ``candidate``, ``weakest_jaccard``,
+    ``holdout_ari_22B`` and ``silhouette``. A candidate passes if its weakest type has mean
+    Jaccard >= 0.60 and its 22B hold-out ARI >= 0.6. The best passing candidate (weakest-type
+    Jaccard, then silhouette) wins, unless its ARI with agro-zone is >= 0.6, in which case
+    agro-zone goes forward instead. If nothing passes, notebook 04 uses the existing groupings.
+    """
+    c = candidates.copy()
+    c["passes_stability"] = c["weakest_jaccard"] >= config.STABILITY_GATE_JACCARD
+    c["passes_holdout"] = c["holdout_ari_22B"] >= config.AGREEMENT_ARI
+    c["passes_gate"] = c["passes_stability"] & c["passes_holdout"]
+    passing = c[c["passes_gate"]].sort_values(["weakest_jaccard", "silhouette"], ascending=False)
+    decision = {"candidates": c.to_dict("records"), "winner": None, "winner_ari_with_agzone": None}
+    if passing.empty:
+        decision.update(outcome="no candidate passes", forward="mega-environment and agro-zone",
+                        typology_adds_value=False)
+        return decision
+    winner = passing.iloc[0]["candidate"]
+    ari = ari_with_agzone[winner]
+    decision.update(winner=winner, winner_ari_with_agzone=ari)
+    if ari >= config.AGREEMENT_ARI:
+        decision.update(outcome="winner is agro-zone in disguise", forward="agro-zone",
+                        typology_adds_value=False)
+    else:
+        decision.update(outcome="typology passes", forward=winner, typology_adds_value=True)
+    return decision
+
+
+def validate_shortlist(X: pd.DataFrame, D: np.ndarray, shortlist: list[dict], labels: dict,
+                       seasons: pd.Series, agzone: np.ndarray, meg_env: np.ndarray,
+                       n_boot: int = config.N_BOOTSTRAP) -> dict:
+    """Notebook 03 in one call (used by the pipeline): stability, season hold-out, comparison with
+    the existing groupings, and the gate decision."""
+    order = [c["candidate"] for c in shortlist]
+    stab = []
+    for c in shortlist:
+        st = bootstrap_stability(X, D, c["method"], c["k"], labels[c["candidate"]], n_boot=n_boot)
+        st.insert(0, "candidate", c["candidate"])
+        st["band"] = st["mean_jaccard"].map(stability_band)
+        stab.append(st)
+    stability = pd.concat(stab, ignore_index=True)
+    holdout = pd.DataFrame([{"candidate": c["candidate"],
+                             **season_holdout(X, D, seasons, c["method"], c["k"], labels[c["candidate"]], s),
+                             "gated": s == "22B"}
+                            for c in shortlist for s in config.SEASONS])
+    refs = {"agro-zone": np.asarray(agzone), "mega-environment": np.asarray(meg_env)}
+    comparison = compare_with_labels(D, {**{cid: labels[cid] for cid in order}, **refs}, refs)
+    summary = pd.DataFrame({
+        "candidate": order,
+        "weakest_jaccard": stability.groupby("candidate")["mean_jaccard"].min().loc[order].to_numpy(),
+        "holdout_ari_22B": holdout[holdout["gated"]].set_index("candidate").loc[order, "ari_holdout_vs_full"].to_numpy(),
+        "silhouette": comparison.set_index("grouping").loc[order, "silhouette"].to_numpy(),
+    })
+    gate = gate_decision(summary, comparison.set_index("grouping")["ARI vs agro-zone"].to_dict())
+    return {"stability": stability, "holdout": holdout, "comparison": comparison, "gate": gate}
+
+
+def describe_groups(profiles: pd.DataFrame) -> pd.Series:
+    """One plain-language sentence per group from ``profile_table`` output."""
+    readable = {"red_less": "red (less intense)", "red_more": "red (more intense)", "black": "black",
+                "brown_grey_yellow": "brown, grey or yellow", "hills_terraces": "hills or terraces",
+                "Valley": "valley floors"}
+
+    def top(cell):
+        level, share = str(cell).rsplit(" (", 1)
+        return readable.get(level, level.replace("_", " ")), share.rstrip(")")
+
+    out = []
+    for _, r in profiles.iterrows():
+        soil, soil_share = top(r["soil_color"])
+        land, land_share = top(r["landscape_pos"])
+        fert = r["share_high_fertility"]
+        fert_text = ("all rated high fertility by the farmer" if fert == 1 else
+                     "none rated high fertility by the farmer" if fert == 0 else
+                     f"{fert:.0%} rated high fertility by the farmer")
+        out.append(
+            f"{r['fields']} fields, {fert_text}; altitude {r['alt_min_m']:,.0f}–{r['alt_max_m']:,.0f} m "
+            f"(median {r['median_alt_m']:,.0f} m), median slope {r['median_slope_pct']:.0f}%; "
+            f"mostly {soil} soils ({soil_share}) on {land} ({land_share})."
+        )
+    return pd.Series(out, index=profiles.index, name="description")
