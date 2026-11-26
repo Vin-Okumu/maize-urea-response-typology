@@ -1,0 +1,9 @@
+missing,accuracy,accuracy_lost
+nothing (all answers),0.9949715189873417,0.0
+alt_m,0.8989778481012659,0.0959936708860758
+slope_pct,0.9949715189873417,0.0
+fert_rank_code,0.8334746835443038,0.16149683544303794
+landscape_pos,0.9949715189873417,0.0
+soil_color,0.9949715189873417,0.0
+agzone,0.9949715189873417,0.0
+everything except altitude and fertility rating (two questions),0.9949715189873417,0.0

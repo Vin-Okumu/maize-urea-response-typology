@@ -48,6 +48,8 @@ Success measures, scope, risks and decision points are in the [charter](00_Proje
 
 **Targeting economics (notebook 06).** At current subsidised prices, **100 kg/ha at V6 pays in every field type** (value-cost ratio 3.4–4.1) and earns farmers about **158,000 RWF/ha** more than current practice. Scored on fields they weren't chosen on, both targeted rules (best treatment per type, and a policy tree) earn **about 9–10% less** than one rule for everyone. The in-sample appeal of "C for high-fertility fields" comes from one implausible plot. Decision D4: **keep the uniform recommendation.** Without the Urea subsidy (2022 unsubsidised prices), the extra Urea becomes unprofitable in two of the three types and only marginal in the third. *[NB06 Findings]*
 
+**Classifier and decision tool (notebook 07).** Two questions, altitude and the farmer's fertility rating, place 99.5% of fields in the right type. The rule: rated high fertility → type 2; otherwise above about 1,893 m → type 0; otherwise type 1. The **[decision tool](03_Report/decision_tool/index.html)** is a single offline page for extension officers. It leads with the one recommendation, checks it at the officer's own Urea and maize prices (value-cost ratio, the chance it falls below 2, net benefit, break-even Urea price), and optionally places the field in its type. *[NB07 Findings]*
+
 ## Notebooks
 
 | Notebook | Objective | What's inside | Status |
@@ -58,7 +60,7 @@ Success measures, scope, risks and decision points are in the [charter](00_Proje
 | [04 Response by field type](02_Notebooks/04_response_by_field_type.ipynb) | 2 | Mixed model with field type × treatment; gains by type; field type vs. mega-environment and agro-zone; sensitivity to the flagged yield | **done** |
 | [05 Response by field](02_Notebooks/05_field_level_response.ipynb) | 2 | Known-truth simulation and power, causal forest with calibration test, group gains, Qini curves, SHAP | **done** |
 | [06 Targeting economics](02_Notebooks/06_targeting_economics.ipynb) | 3 | VCR and net benefit by type, cross-validated uniform vs. targeted rules, decision D4, price sensitivity, trial priorities | **done** |
-| [07 Classifier and advisory](02_Notebooks/07_field_classifier_and_advisory.ipynb) | 3 | Field-type classifier, updated decision tool | planned |
+| [07 Classifier and advisory](02_Notebooks/07_field_classifier_and_advisory.ipynb) | 3 | Field-type classifier, missing-answer test, offline decision tool, headline results | **done** |
 
 <details>
 <summary><b>Run it yourself</b></summary>

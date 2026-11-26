@@ -1,0 +1,10 @@
+|--- alt_m <= 1892.6
+|   |--- fert_rank_code <= 0.5
+|   |   |--- class: type 1
+|   |--- fert_rank_code >  0.5
+|   |   |--- class: type 2
+|--- alt_m >  1892.6
+|   |--- fert_rank_code <= 0.5
+|   |   |--- class: type 0
+|   |--- fert_rank_code >  0.5
+|   |   |--- class: type 2

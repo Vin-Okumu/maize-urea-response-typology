@@ -170,6 +170,8 @@ Measured in notebook 01 before the feature sets were fixed:
 
 **Phase 5 result.** The trial can detect about 0.49 t/ha of extra gain from D in the smallest field type (80% power, 3% false-positive rate). The field-level causal forest fails its method check at +1.0 t/ha (it passes from +1.5 t/ha), so its real-data result is uninformative, as rule 6 requires; its predictions point the wrong way on held-out fields. Two changes are explained in notebook 05. The power repetitions shuffle field-type labels instead of resampling fields, because resampling gave a 37% false-positive rate. SHAP uses a model-agnostic explainer, because econml's built-in values did not reconstruct the predictions *[NB05]*.
 
+**Phases 6–7 result.** Decision D4: targeting by field type is not worth it. Targeted rules earn 9–10% less out of sample, and 100 kg/ha at V6 has a value-cost ratio of 3.4 or more in every type at current prices *[NB06]*. A two-question rule (altitude and the farmer's fertility rating) places 99.5% of fields in their type. The offline decision tool leads with the single recommendation and checks it at the officer's own prices *[NB07]*. Remaining deliverables: the analysis report and the client deck.
+
 ## 9. Assumptions
 
 1. **Project 1's cleaning holds.** The combined dataset, flags and treatment coding from `maize-yield-optimization` are used as they are.

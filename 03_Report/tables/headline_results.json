@@ -1,0 +1,308 @@
+{
+  "data": "sample",
+  "nb01_feature_design": {
+    "D1": {
+      "main_feature_set": "core",
+      "sensitivity_feature_set": "extended",
+      "extended_share_complete": 0.4282115869017632,
+      "extended_has_every_season": false
+    },
+    "D2_merges": {
+      "fert_rank": {
+        "less_than_medium": "medium_or_lower",
+        "medium": "medium_or_lower",
+        "high": "high"
+      },
+      "landscape_pos": {
+        "Hills": "hills_terraces",
+        "Radical_terraces": "hills_terraces",
+        "Valley": "Valley"
+      },
+      "rockness": {
+        "no_rocks": "no_rocks",
+        "less_rocky": "rocky",
+        "much_small_sized_rocks": "rocky"
+      },
+      "slope_pos": {
+        "Summit": "upper",
+        "Shoulder": "upper",
+        "Backslope": "Backslope",
+        "Footslope": "lower",
+        "Valley": "lower",
+        "Flat": "Flat"
+      },
+      "soil_color": {
+        "black_less": "black",
+        "black_more": "black",
+        "red_less": "red_less",
+        "red_more": "red_more",
+        "brown": "brown_grey_yellow",
+        "grey": "brown_grey_yellow",
+        "yellowish": "brown_grey_yellow"
+      },
+      "soil_depth": {
+        "shallow": "shallow",
+        "deep": "deep"
+      }
+    },
+    "D2_refer_to_agronomists": [
+      {
+        "variable": "slope_pos",
+        "level": "Footslope"
+      },
+      {
+        "variable": "slope_pos",
+        "level": "Valley"
+      }
+    ],
+    "D3": {
+      "include_agzone": true,
+      "ari": 0.462,
+      "cramers_v": 0.791
+    },
+    "fert_rank_order": [
+      "medium_or_lower",
+      "high"
+    ],
+    "altitude_filled_fields": 3
+  },
+  "nb02_field_typology": {
+    "include_agzone": true,
+    "shortlist": [
+      {
+        "candidate": "PAM k=6",
+        "method": "PAM",
+        "k": 6,
+        "rank": 1.0,
+        "silhouette": 0.2875451847274998,
+        "type_sizes": "81/76/72/65/52/51"
+      },
+      {
+        "candidate": "PAM k=5",
+        "method": "PAM",
+        "k": 5,
+        "rank": 2.0,
+        "silhouette": 0.25822173176615476,
+        "type_sizes": "104/90/74/69/60"
+      },
+      {
+        "candidate": "k-prototypes k=3",
+        "method": "k-prototypes",
+        "k": 3,
+        "rank": 3.0,
+        "silhouette": 0.21780234167632917,
+        "type_sizes": "207/128/62"
+      }
+    ],
+    "any_agreement_between_methods": false,
+    "gap_statistic_choice_k": 3
+  },
+  "nb03_typology_validation": {
+    "outcome": "typology passes",
+    "winner": "k-prototypes k=3",
+    "winner_ari_with_agzone": 0.18015667916767591,
+    "forward": "k-prototypes k=3"
+  },
+  "nb04_response_by_type": {
+    "data": "sample",
+    "main_test_p": 0.0468,
+    "main_test_p_without_flagged": 0.3849,
+    "beyond_meg_env_p": 0.0576,
+    "beyond_meg_env_p_without_flagged": 0.0353,
+    "aic_gain_from_interaction": {
+      "field type": 0.77,
+      "mega-environment": -2.64,
+      "agro-zone": -17.67
+    },
+    "aic_gain_from_interaction_without_flagged": {
+      "field type": -5.65,
+      "mega-environment": -11.93,
+      "agro-zone": -23.24
+    },
+    "D_vs_A_by_type": {
+      "type 0": {
+        "gain_tha": 0.514,
+        "ci_low": 0.156,
+        "ci_high": 0.872,
+        "p_holm": 0.044
+      },
+      "type 1": {
+        "gain_tha": 0.586,
+        "ci_low": 0.306,
+        "ci_high": 0.867,
+        "p_holm": 0.001
+      },
+      "type 2": {
+        "gain_tha": 0.494,
+        "ci_low": -0.018,
+        "ci_high": 1.007,
+        "p_holm": 0.412
+      }
+    },
+    "D_vs_A_by_type_without_flagged": {
+      "type 0": {
+        "gain_tha": 0.513,
+        "ci_low": 0.317,
+        "ci_high": 0.709,
+        "p_holm": 0.0
+      },
+      "type 1": {
+        "gain_tha": 0.586,
+        "ci_low": 0.433,
+        "ci_high": 0.74,
+        "p_holm": 0.0
+      },
+      "type 2": {
+        "gain_tha": 0.494,
+        "ci_low": 0.213,
+        "ci_high": 0.775,
+        "p_holm": 0.005
+      }
+    },
+    "icc": 0.463
+  },
+  "nb05_response_by_field": {
+    "data": "sample",
+    "power": {
+      "0.0": 0.03,
+      "0.25": 0.26,
+      "0.5": 0.82,
+      "0.75": 1.0,
+      "1.0": 1.0
+    },
+    "false_positive_rate_delta_0": 0.03,
+    "minimum_detectable_difference_tha": 0.491,
+    "method_check_passed": false,
+    "real_data_heterogeneity": false,
+    "real_data_result_informative": false,
+    "calibration_slope_sim": 1.105,
+    "calibration_p_sim": 0.0538,
+    "calibration_slope_real": -1.65,
+    "calibration_p_real": 0.0392,
+    "mean_observed_gain_D_vs_A": 0.548
+  },
+  "nb06_targeting_economics": {
+    "data": "sample",
+    "fields_scored": 392,
+    "vcr_D_current": {
+      "type 0": 3.75,
+      "type 1": 4.14,
+      "type 2": 3.37
+    },
+    "p_vcr_D_below_2_current": {
+      "type 0": 0.007,
+      "type 1": 0.0,
+      "type 2": 0.065
+    },
+    "D_unprofitable": [
+      {
+        "field_type": "type 0",
+        "scenario": "Trial period, unsubsidised urea (2022)"
+      },
+      {
+        "field_type": "type 2",
+        "scenario": "Trial period, unsubsidised urea (2022)"
+      }
+    ],
+    "policies_current": {
+      "A everywhere": {
+        "net_benefit_rwf_ha": 0.0,
+        "vs_D_pct": -100.0
+      },
+      "D everywhere": {
+        "net_benefit_rwf_ha": 157714.3,
+        "vs_D_pct": 0.0
+      },
+      "best per field type": {
+        "net_benefit_rwf_ha": 143483.7,
+        "vs_D_pct": -9.0
+      },
+      "policy tree": {
+        "net_benefit_rwf_ha": 142538.5,
+        "vs_D_pct": -9.6
+      }
+    },
+    "d4": {
+      "targeting_worth_it": false,
+      "clause_a_rules": [],
+      "clause_b_types": [],
+      "best_targeted_vs_D_pct": -9.023033126293997,
+      "min_vcr_D_current": 3.367584097859327,
+      "max_p_vcr_below_2_D_current": 0.065
+    },
+    "d4_without_flagged": {
+      "targeting_worth_it": false,
+      "clause_a_rules": [],
+      "clause_b_types": [],
+      "best_targeted_vs_D_pct": -1.5242849848851998,
+      "min_vcr_D_current": 3.3674389675011662,
+      "max_p_vcr_below_2_D_current": 0.0685
+    },
+    "break_even_urea_price_current_maize": {
+      "type 0": 2042.0,
+      "type 1": 2256.0,
+      "type 2": 1835.0
+    }
+  },
+  "nb07_classifier": {
+    "chosen": "shallow decision tree",
+    "accuracy": {
+      "shallow decision tree": 0.995,
+      "gradient boosting": 0.995
+    },
+    "two_question_accuracy": 0.995,
+    "rule": "|--- alt_m <= 1892.6\n|   |--- fert_rank_code <= 0.5\n|   |   |--- class: type 1\n|   |--- fert_rank_code >  0.5\n|   |   |--- class: type 2\n|--- alt_m >  1892.6\n|   |--- fert_rank_code <= 0.5\n|   |   |--- class: type 0\n|   |--- fert_rank_code >  0.5\n|   |   |--- class: type 2\n",
+    "accuracy_without": {
+      "nothing (all answers)": 0.995,
+      "alt_m": 0.899,
+      "slope_pct": 0.995,
+      "fert_rank_code": 0.8335,
+      "landscape_pos": 0.995,
+      "soil_color": 0.995,
+      "agzone": 0.995,
+      "everything except altitude and fertility rating (two questions)": 0.995
+    }
+  },
+  "nb07_tool_current_prices": [
+    {
+      "fields": "type 0",
+      "trial fields": 127,
+      "extra yield (t/ha)": 0.511,
+      "VCR": 3.747,
+      "VCR range": "2.3 to 5.2",
+      "chance VCR < 2": 0.007,
+      "net benefit (RWF/ha)": 149720.472,
+      "break-even Urea (RWF/kg)": 2042.205
+    },
+    {
+      "fields": "type 1",
+      "trial fields": 205,
+      "extra yield (t/ha)": 0.564,
+      "VCR": 4.139,
+      "VCR range": "3.0 to 5.3",
+      "chance VCR < 2": 0.0,
+      "net benefit (RWF/ha)": 171060.976,
+      "break-even Urea (RWF/kg)": 2255.61
+    },
+    {
+      "fields": "type 2",
+      "trial fields": 60,
+      "extra yield (t/ha)": 0.459,
+      "VCR": 3.368,
+      "VCR range": "1.5 to 5.2",
+      "chance VCR < 2": 0.065,
+      "net benefit (RWF/ha)": 129033.333,
+      "break-even Urea (RWF/kg)": 1835.333
+    },
+    {
+      "fields": "all fields",
+      "trial fields": 392,
+      "extra yield (t/ha)": 0.531,
+      "VCR": 3.894,
+      "VCR range": "3.1 to 4.7",
+      "chance VCR < 2": 0.0,
+      "net benefit (RWF/ha)": 157714.286,
+      "break-even Urea (RWF/kg)": 2122.143
+    }
+  ]
+}

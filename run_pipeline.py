@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
 PLANNED_STEPS = [
-    ("7. Classifier and decision tool", "notebook 07"),
 ]
 
 
@@ -158,6 +157,43 @@ def main() -> None:
         d4 = av.d4_decision(current, vcr)
         step(f"6. Targeting economics: best targeted rule {d4['best_targeted_vs_D_pct']:+.1f}% vs D everywhere; "
              f"targeting worth it (D4): {d4['targeting_worth_it']}")
+
+        # 7. Classifier and decision tool (notebook 07) -----------------------------------------
+        import json
+
+        typ = pd.read_csv(typology_path)
+        Xc, yc, groups = av.classifier_frame(feature_tables["core"], typ)
+        clf, chosen = av.compare_classifiers(Xc, yc)
+        clf.to_csv(out.tables / "nb07_classifier_comparison.csv", index=False)
+        two_q = av.fit_two_question_tree(Xc, yc)
+        two_q_acc = av._cv_scores(av._models(config.RANDOM_STATE)["shallow decision tree"], Xc[av.TWO_QUESTIONS],
+                                  yc, config.RANDOM_STATE)["accuracy"]
+        summaries = [out.tables / f"nb0{n}_summary.json" for n in (4, 5, 6)]
+        profiles_path = out.tables / "nb03_type_profiles.csv"
+        if all(p.exists() for p in summaries) and profiles_path.exists():
+            S = {n: json.loads(p.read_text()) for n, p in zip((4, 5, 6), summaries)}
+            d_by_type = S[4]["D_vs_A_by_type"]
+            lo, hi = min(v["gain_tha"] for v in d_by_type.values()), max(v["gain_tha"] for v in d_by_type.values())
+            evidence = [
+                {"text": f"100 kg/ha at V6 added {lo:.2f}–{hi:.2f} t/ha over 50 kg/ha in every field type.", "source": "notebook 04"},
+                {"text": f"There was no credible difference in response between field types: the one test below p = 0.05 "
+                         f"(p = {S[4]['main_test_p']:.3f}) was caused by a single implausible record; without it, "
+                         f"p = {S[4]['main_test_p_without_flagged']:.2f}.", "source": "notebook 04"},
+                {"text": f"The trial could have detected an extra {S[5]['minimum_detectable_difference_tha']:.2f} t/ha of response "
+                         f"in the smallest field type; none was found.", "source": "notebook 05"},
+                {"text": f"Advice tailored to field type earned about "
+                         f"{abs(S[6]['policies_current']['best per field type']['vs_D_pct']):.0f}% less than one rule for everyone "
+                         f"when tested on fields it was not chosen on.", "source": "notebook 06"},
+                {"text": f"Across all fields, 100 kg/ha at V6 added {gains['gain_D_vs_A'].mean():.2f} t/ha, "
+                         f"close to project 1's +0.55 t/ha.", "source": "notebook 06; project 1 README"},
+            ]
+            data_label = "confidential trial data" if mode == "raw" else "synthetic sample data"
+            payload = av.tool_payload(gains, pd.read_csv(profiles_path), two_q, evidence, two_q_acc, data_label)
+            av.write_decision_tool(out.tools / "index.html", payload)
+            step(f"7. Classifier and decision tool: {chosen} ({clf.set_index('model').loc[chosen, 'accuracy']:.1%}); "
+                 f"tool written to {(out.tools / 'index.html').relative_to(ROOT)}")
+        else:
+            step("7. Classifier done; decision tool skipped (run notebooks 03-06 once to create their summaries)")
 
     for name, source in PLANNED_STEPS:
         step(f"{name}: not built yet ({source})")

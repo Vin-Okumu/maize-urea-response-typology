@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urea field advice</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f4f3f0; --surface-1: #fcfcfb; --border: #e2e0da;
+    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
+    --accent: #2a78d6; --accent-bg: #e8f1fc; --grid: #e7e5df;
+    --good: #0f7b3e; --good-bg: #e6f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --surface-0: #111110; --surface-1: #1a1a19; --border: #33322f;
+      --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #94938a;
+      --accent: #3987e5; --accent-bg: #16243a; --grid: #2c2b28;
+      --good: #5cc98a; --good-bg: #16261c; --warn: #e6b34d; --warn-bg: #2a2214;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #111110; --surface-1: #1a1a19; --border: #33322f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #94938a;
+    --accent: #3987e5; --accent-bg: #16243a; --grid: #2c2b28;
+    --good: #5cc98a; --good-bg: #16261c; --warn: #e6b34d; --warn-bg: #2a2214;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-0); color: var(--text-primary);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .lede { color: var(--text-secondary); margin: 0 0 20px; max-width: 72ch; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .rec { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+  .eyebrow { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+  .rec .name { font-size: 26px; font-weight: 700; margin: 2px 0 6px; }
+  .rec .why { color: var(--text-secondary); margin: 0; max-width: 60ch; }
+  .hero { text-align: right; }
+  .hero .num { font-size: 38px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .hero .unit { color: var(--text-muted); font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  label, .lab { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  select, input[type=number] { font: inherit; color: var(--text-primary); background: var(--surface-0); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  select { min-width: 220px; max-width: 100%; }
+  input[type=number] { width: 140px; }
+  .radios { display: flex; flex-wrap: wrap; gap: 6px; }
+  .radios label { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 14px; color: var(--text-primary);
+                  border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; margin: 0; cursor: pointer; background: var(--surface-0); }
+  .radios input { position: absolute; opacity: 0; pointer-events: none; }
+  .radios input:checked + span { font-weight: 700; }
+  .radios label:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); }
+  .radios input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pill { white-space: nowrap; display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.good { background: var(--good-bg); color: var(--good); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 640px; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+  td .sub { display: block; font-size: 12px; color: var(--text-muted); }
+  tr.selected td { background: var(--accent-bg); }
+  .note { font-size: 13px; color: var(--text-secondary); margin: 10px 0 0; }
+  .result { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-0); border: 1px solid var(--border); }
+  .result b { font-size: 16px; }
+  ul.evidence { margin: 0; padding-left: 18px; color: var(--text-secondary); }
+  ul.evidence li { margin-bottom: 6px; }
+  ul.evidence .src { color: var(--text-muted); font-size: 12px; }
+  footer { font-size: 12px; color: var(--text-muted); margin-top: 20px; }
+  @media (max-width: 640px) { .rec { grid-template-columns: 1fr; } .hero { text-align: left; } .rec .name { font-size: 22px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Urea advice for maize fields</h1>
+  <p class="lede" id="lede"></p>
+
+  <div class="card rec" aria-live="polite">
+    <div>
+      <div class="eyebrow">Recommendation for every field type</div>
+      <div class="name" id="recName"></div>
+      <p class="why" id="recWhy"></p>
+    </div>
+    <div class="hero">
+      <div class="num" id="heroVcr"></div>
+      <div class="unit" id="heroUnit"></div>
+      <div id="heroPill" style="margin-top:6px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Does it pay at your prices?</h2>
+    <div class="controls">
+      <div><label for="scn">Price scenario</label><select id="scn"></select></div>
+      <div><label for="urea">Urea price (RWF/kg)</label><input type="number" id="urea" min="100" step="10" inputmode="numeric"></div>
+      <div><label for="maize">Maize price (RWF/kg)</label><input type="number" id="maize" min="50" step="10" inputmode="numeric"></div>
+    </div>
+    <p class="note" id="srcNote"></p>
+    <div class="table-wrap" style="margin-top:14px">
+      <table>
+        <thead><tr>
+          <th>Fields</th><th>Extra yield<br>(t/ha)</th><th>Value-cost ratio</th><th>Chance ratio<br>is below 2</th>
+          <th>Net benefit<br>(RWF/ha)</th><th>Break-even Urea<br>price (RWF/kg)</th><th>Verdict</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">Ranges are 95% intervals from resampling the trial fields. Value-cost ratio = value of the extra maize ÷ cost of the extra 50 kg/ha of Urea; 2 is a common threshold for smallholder adoption. "Unprofitable" means the ratio is below 2 and more likely than not to be.</p>
+  </div>
+
+  <div class="card">
+    <h2>Which field type is this? <span class="eyebrow" style="font-weight:600">optional</span></h2>
+    <div class="controls">
+      <div><label for="alt">Altitude (m, from GPS or phone)</label><input type="number" id="alt" min="800" max="3000" step="10" inputmode="numeric" placeholder="e.g. 1750"></div>
+      <div>
+        <span class="lab" id="fertLab">Does the farmer rate the field as high fertility?</span>
+        <div class="radios" role="radiogroup" aria-labelledby="fertLab">
+          <label><input type="radio" name="fert" value="1"><span>Yes</span></label>
+          <label><input type="radio" name="fert" value="0"><span>No (medium or lower)</span></label>
+          <label><input type="radio" name="fert" value="" checked><span>Don't know</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="result" id="typeResult"></div>
+  </div>
+
+  <div class="card">
+    <h2>Why one rule for every field?</h2>
+    <ul class="evidence" id="evidence"></ul>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+<script>
+const D = __PAYLOAD__;
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 2) => (x == null || !isFinite(x)) ? "–" : x.toLocaleString(undefined, {minimumFractionDigits: d, maximumFractionDigits: d});
+const rwf = x => !isFinite(x) ? "–" : Math.round(x).toLocaleString();
+const pct = (arr, p) => { const s = [...arr].sort((a, b) => a - b); const i = (s.length - 1) * p; const lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+const ORDER = ["all fields", ...Object.keys(D.groups).filter(k => k !== "all fields").sort()];
+
+$("lede").textContent = `Decision support for ${D.org} extension officers, from an on-farm Urea trial in Rwanda (three seasons). ` +
+  `Enter today's prices to check whether the extra Urea pays. Optionally, place a field in its type with two questions.`;
+$("recName").textContent = D.recommendation.replace(/^D: /, "") ;
+D.scenarios.forEach((s, i) => $("scn").add(new Option(s.name, i)));
+$("scn").add(new Option("Custom prices", "custom"));
+$("scn").value = String(D.scenarios.findIndex(s => s.name === D.current));
+
+function setScenario() {
+  const v = $("scn").value; if (v === "custom") return;
+  const s = D.scenarios[+v]; $("urea").value = s.urea; $("maize").value = s.maize;
+  $("srcNote").textContent = "Prices: " + s.source + ".";
+}
+$("scn").onchange = () => { setScenario(); render(); };
+["urea", "maize"].forEach(id => $(id).oninput = () => { $("scn").value = "custom"; $("srcNote").textContent = "Prices: entered by you."; render(); });
+$("alt").oninput = render;
+document.querySelectorAll('input[name="fert"]').forEach(r => r.onchange = render);
+
+function classify() {
+  const alt = parseFloat($("alt").value), fert = document.querySelector('input[name="fert"]:checked').value;
+  if (!isFinite(alt) || fert === "") return null;
+  const x = {alt_m: alt, fert_rank_code: +fert};
+  let n = D.tree[0];
+  while (!n.leaf) n = D.tree[x[n.feature] <= n.threshold ? n.left : n.right];
+  return n.label;
+}
+
+function stats(group, urea, maize) {
+  const g = D.groups[group], cost = D.extra_urea * urea, val = v => v * 1000 * maize;
+  const lo = pct(g.boot, 0.025), hi = pct(g.boot, 0.975);
+  const thrGain = D.threshold * cost / (1000 * maize);
+  const pBelow = g.boot.filter(b => b < thrGain).length / g.boot.length;
+  const vcr = val(g.gain) / cost;
+  return { g, vcr, vlo: val(lo) / cost, vhi: val(hi) / cost, pBelow,
+           nb: val(g.gain) - cost, nblo: val(lo) - cost, nbhi: val(hi) - cost, lo, hi,
+           breakEven: g.gain * 1000 * maize / (D.extra_urea * D.threshold),
+           unprofitable: vcr < D.threshold && pBelow > 0.5 };
+}
+const verdict = s => s.unprofitable
+  ? '<span class="pill warn" title="Ratio below 2 and more likely than not">! Unprofitable</span>'
+  : '<span class="pill good">✓ Pays</span>';
+
+function render() {
+  const urea = +$("urea").value, maize = +$("maize").value;
+  const type = classify();
+  const focus = type || "all fields";
+  const rows = ORDER.map(k => [k, stats(k, urea, maize)]);
+  $("rows").innerHTML = rows.map(([k, s]) => {
+    const label = k === "all fields" ? `All fields <span class="sub">${s.g.fields} trial fields</span>`
+                                    : `${k[0].toUpperCase() + k.slice(1)} <span class="sub">${s.g.fields} trial fields${k === D.least_certain ? " · least certain" : ""}</span>`;
+    return `<tr class="${k === focus ? "selected" : ""}"><td>${label}</td>` +
+      `<td>+${fmt(s.g.gain)}<span class="sub">${fmt(s.lo)} to ${fmt(s.hi)}</span></td>` +
+      `<td>${fmt(s.vcr, 1)}<span class="sub">${fmt(s.vlo, 1)} to ${fmt(s.vhi, 1)}</span></td>` +
+      `<td>${Math.round(100 * s.pBelow)}%</td>` +
+      `<td>${rwf(s.nb)}<span class="sub">${rwf(s.nblo)} to ${rwf(s.nbhi)}</span></td>` +
+      `<td>${rwf(s.breakEven)}</td><td>${verdict(s)}</td></tr>`;
+  }).join("");
+  const f = stats(focus, urea, maize);
+  $("heroVcr").textContent = fmt(f.vcr, 1) + "×";
+  $("heroUnit").textContent = `value-cost ratio, ${focus === "all fields" ? "all fields" : focus}, at these prices`;
+  $("heroPill").innerHTML = verdict(f);
+  $("recWhy").textContent = `Adds about ${fmt(f.g.gain)} t/ha over the current 50 kg/ha (95% range ${fmt(f.lo)} to ${fmt(f.hi)}), ` +
+    `worth about ${rwf(f.nb)} RWF/ha after paying for the extra Urea at these prices.` +
+    (f.unprofitable ? " At these prices the extra Urea does not pay back twice its cost; consider staying at 50 kg/ha." : "");
+  if (!type) {
+    $("typeResult").innerHTML = `Enter the altitude and the farmer's answer to place the field in a type. ` +
+      `The advice is the same for every type; the type tells you how certain the numbers are. ` +
+      `<span class="sub" style="display:block;color:var(--text-muted);font-size:12px;margin-top:4px">This two-question rule placed trial fields correctly ${Math.round(100 * D.tree_accuracy)}% of the time in cross-validation.</span>`;
+  } else {
+    $("typeResult").innerHTML = `<b>${type[0].toUpperCase() + type.slice(1)}</b>: ${D.descriptions[type] || ""}` +
+      (type === D.least_certain ? `<br><span class="pill warn" style="margin-top:6px">! Least certain group</span> ` +
+        `Only ${D.groups[type].fields} trial fields, so the ranges are widest. The recommendation is still the same.` : "");
+  }
+}
+$("evidence").innerHTML = D.evidence.map(e => `<li>${e.text} <span class="src">[${e.source}]</span></li>`).join("");
+$("foot").textContent = `Only 100 kg/ha all at V6 is recommended. Splitting it between planting and V6 never paid in the trial, and splitting it between V6 and V10 gained less than V6 alone in every field type once one implausible record is set aside. ` +
+  `Partial budget: labour, transport and risk are not included. Built from the ${D.data_label}.`;
+setScenario();
+render();
+</script>
+</body>
+</html>

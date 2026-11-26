@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 · November 2026
+
+Notebook 07, field classifier and decision tool. All seven notebooks are now complete.
+
+- Field-type classifier from on-the-spot observations: a shallow tree and gradient boosting both reach 99.5% (cross-validated), so the tree is used. Two questions (altitude and the farmer's fertility rating) are enough. Without the fertility rating, accuracy falls to 83%; without altitude, to 90%.
+- Offline decision tool `03_Report/decision_tool/index.html` (template `src/typology/templates/decision_tool.html`). It shows the single recommendation; VCR, the chance it falls below 2, net benefit and break-even Urea price at the officer's prices, using notebook 06's resampled gains; the two-question field-type helper; and a cited evidence panel. Checked in a browser: offline, light and dark mode, phone width, scenario switching, field-type helper.
+- `headline_results.json` gathers the key numbers from notebooks 01–07 for the report and deck.
+- `run_pipeline.py` runs step 7; the tool it writes is byte-identical to the notebook's. Fixed a variable clash that would have mislabelled the tool's data source.
+- Tests for the classifier, missing answers, the tree export used by the tool, the tool's intervals and its self-contained HTML.
+
 ## 0.7.0 · November 2026
 
 Notebook 06, targeting economics.

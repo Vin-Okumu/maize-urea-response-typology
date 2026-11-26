@@ -215,12 +215,151 @@ def trial_priorities(vcr: pd.DataFrame, mdd_tha: float | None, mdd_type: str, ta
     return out.reset_index(drop=True)
 
 
-# =========================================================================== phase 7: planned
-def train_type_classifier(fields: pd.DataFrame, types: pd.Series, features: list[str]):
-    """Shallow decision tree vs. gradient boosting on on-farm observations, grouped CV. Notebook 07."""
-    raise NotImplementedError("Phase 7, notebook 07")
+# =========================================================================== phase 7: classifier
+CLASSIFIER_NUMERIC = ["alt_m", "slope_pct", "fert_rank_code"]
+CLASSIFIER_CATEGORICAL = ["landscape_pos", "soil_color", config.AGZONE]
+TWO_QUESTIONS = ["alt_m", "fert_rank_code"]
+CLF_FOLDS = 5
+CLF_REPEATS = 10
+TREE_MAX_DEPTH = 3
+BOOSTING_MARGIN = 0.02   # boosting is used only if more than 2 percentage points more accurate
 
 
-def write_decision_tool(path, **results) -> None:
-    """Offline HTML tool: pick field characteristics and prices, get the advice for that field type. Notebook 07."""
-    raise NotImplementedError("Phase 7, notebook 07")
+def classifier_frame(features: pd.DataFrame, typology: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, dict]:
+    """On-farm observations (one-hot) and the field type for every field with a type. Also returns
+    {feature: [its columns]} so a whole feature can be dropped in the missing-answer test."""
+    f = features.set_index(config.FIELD_ID)
+    t = typology.set_index(config.FIELD_ID)["field_type"].dropna()
+    f = f.loc[t.index]
+    X = pd.concat([f[CLASSIFIER_NUMERIC].astype(float),
+                   pd.get_dummies(f[CLASSIFIER_CATEGORICAL], dtype=float)], axis=1)
+    groups = {c: [c] for c in CLASSIFIER_NUMERIC}
+    for c in CLASSIFIER_CATEGORICAL:
+        groups[c] = [col for col in X.columns if col.startswith(f"{c}_")]
+    y = t.map(lambda v: f"type {int(v)}")
+    return X, y, groups
+
+
+def _models(seed: int) -> dict:
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    from sklearn.tree import DecisionTreeClassifier
+
+    return {"shallow decision tree": DecisionTreeClassifier(max_depth=TREE_MAX_DEPTH, random_state=seed),
+            "gradient boosting": HistGradientBoostingClassifier(random_state=seed)}
+
+
+def _cv_scores(model, X, y, seed) -> dict:
+    from sklearn.model_selection import RepeatedStratifiedKFold, cross_validate
+
+    cv = RepeatedStratifiedKFold(n_splits=CLF_FOLDS, n_repeats=CLF_REPEATS, random_state=seed)
+    s = cross_validate(model, X, y, cv=cv, scoring=["accuracy", "f1_macro"])
+    return {"accuracy": float(s["test_accuracy"].mean()), "accuracy_sd": float(s["test_accuracy"].std()),
+            "macro_f1": float(s["test_f1_macro"].mean())}
+
+
+def compare_classifiers(X: pd.DataFrame, y: pd.Series, seed: int = config.RANDOM_STATE) -> tuple[pd.DataFrame, str]:
+    """Cross-validated accuracy and macro-F1 of the shallow tree and gradient boosting, and the
+    model chosen by the pre-set rule (the tree unless boosting is > 2 points more accurate)."""
+    rows = [{"model": name, **_cv_scores(m, X, y, seed)} for name, m in _models(seed).items()]
+    table = pd.DataFrame(rows)
+    acc = table.set_index("model")["accuracy"]
+    chosen = ("gradient boosting" if acc["gradient boosting"] > acc["shallow decision tree"] + BOOSTING_MARGIN
+              else "shallow decision tree")
+    return table, chosen
+
+
+def missing_answer_test(X: pd.DataFrame, y: pd.Series, groups: dict, model_name: str,
+                        seed: int = config.RANDOM_STATE) -> pd.DataFrame:
+    """Accuracy when each observation is unavailable: the model is retrained without that feature."""
+    base = _cv_scores(_models(seed)[model_name], X, y, seed)["accuracy"]
+    rows = [{"missing": "nothing (all answers)", "accuracy": base, "accuracy_lost": 0.0}]
+    for feat, cols in groups.items():
+        acc = _cv_scores(_models(seed)[model_name], X.drop(columns=cols), y, seed)["accuracy"]
+        rows.append({"missing": feat, "accuracy": acc, "accuracy_lost": base - acc})
+    two = _cv_scores(_models(seed)["shallow decision tree"], X[TWO_QUESTIONS], y, seed)["accuracy"]
+    rows.append({"missing": "everything except altitude and fertility rating (two questions)",
+                 "accuracy": two, "accuracy_lost": base - two})
+    return pd.DataFrame(rows)
+
+
+def fit_two_question_tree(X: pd.DataFrame, y: pd.Series, seed: int = config.RANDOM_STATE):
+    """Depth-2 tree on the two questions an officer can always ask: altitude and fertility rating."""
+    from sklearn.tree import DecisionTreeClassifier
+
+    return DecisionTreeClassifier(max_depth=2, random_state=seed).fit(X[TWO_QUESTIONS], y)
+
+
+def tree_rule_text(tree, feature_names: list[str]) -> str:
+    from sklearn.tree import export_text
+
+    return export_text(tree, feature_names=list(feature_names), decimals=1)
+
+
+def tree_to_json(tree, feature_names: list[str]) -> list[dict]:
+    """Nodes of a fitted tree, for evaluation in the decision tool (no external libraries)."""
+    t = tree.tree_
+    nodes = []
+    for i in range(t.node_count):
+        leaf = t.children_left[i] == t.children_right[i]
+        nodes.append({"leaf": bool(leaf),
+                      "feature": None if leaf else feature_names[t.feature[i]],
+                      "threshold": None if leaf else float(t.threshold[i]),
+                      "left": int(t.children_left[i]), "right": int(t.children_right[i]),
+                      "label": str(tree.classes_[int(np.argmax(t.value[i][0]))])})
+    return nodes
+
+
+# =========================================================================== phase 7: decision tool
+def bootstrap_gain_means(gains: pd.DataFrame, n_boot: int = VCR_BOOT, seed: int = config.RANDOM_STATE) -> dict:
+    """Resampled mean D - A gain for each type, drawn exactly as in ``vcr_by_type`` (same seed and
+    order, so the tool's intervals equal notebook 06's), plus all fields pooled (seed + 1)."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for t, g in gains.groupby("field_type"):
+        idx = rng.integers(0, len(g), size=(n_boot, len(g)))
+        out[t] = g["gain_D_vs_A"].to_numpy()[idx].mean(axis=1)
+    x = gains["gain_D_vs_A"].to_numpy()
+    idx = np.random.default_rng(seed + 1).integers(0, len(x), size=(n_boot, len(x)))
+    out["all fields"] = x[idx].mean(axis=1)
+    return out
+
+
+def tool_payload(gains: pd.DataFrame, profiles: pd.DataFrame, two_q_tree, evidence: list[dict],
+                 two_q_accuracy: float, data_label: str) -> dict:
+    """Everything the offline tool needs, as plain numbers."""
+    boot = bootstrap_gain_means(gains)
+    groups = {}
+    for t, b in boot.items():
+        sub = gains if t == "all fields" else gains[gains["field_type"] == t]
+        groups[t] = {"fields": int(len(sub)), "gain": float(sub["gain_D_vs_A"].mean()),
+                     "boot": [round(float(v), 4) for v in b]}
+    import re
+
+    # Drop the leading field count ("62 fields, ..."): it counts every field of the type, while the
+    # tool's table counts fields with all four plots, and showing both would confuse officers.
+    desc = {}
+    for r in profiles.itertuples():
+        text = re.sub(r"^\d+ fields, ", "", r.description)
+        desc[f"type {int(r.type)}"] = text[:1].upper() + text[1:]
+    least = min((t for t in groups if t != "all fields"), key=lambda t: groups[t]["fields"])
+    return {
+        "recommendation": config.TREATMENT_LABELS[config.PROJECT1_RECOMMENDATION],
+        "extra_urea": EXTRA_UREA_KGHA, "threshold": config.VCR_THRESHOLD, "groups": groups,
+        "descriptions": desc, "least_certain": least,
+        "scenarios": [{"name": s.name, "urea": s.urea_rwf_per_kg, "maize": s.maize_rwf_per_kg, "source": s.source}
+                      for s in config.PRICE_SCENARIOS],
+        "current": CURRENT_SCENARIO,
+        "tree": tree_to_json(two_q_tree, TWO_QUESTIONS), "tree_accuracy": two_q_accuracy,
+        "evidence": evidence, "org": config.ORGANIZATION, "data_label": data_label,
+    }
+
+
+def write_decision_tool(path, payload: dict) -> None:
+    """Self-contained offline HTML page (template in ``templates/decision_tool.html``)."""
+    import json
+    from pathlib import Path
+
+    template = (Path(__file__).parent / "templates" / "decision_tool.html").read_text(encoding="utf-8")
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(template.replace("__PAYLOAD__", json.dumps(payload, default=float)), encoding="utf-8")
