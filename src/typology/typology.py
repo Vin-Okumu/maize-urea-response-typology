@@ -221,17 +221,243 @@ def _fert_position(level: str) -> float:
     return float(np.mean([base[m] for m in members]))
 
 
-# =========================================================================== phases 2-3: planned
-def gower_distance(features: pd.DataFrame):
-    """Gower distance matrix for mixed numeric and categorical features. Notebook 02."""
-    raise NotImplementedError("Phase 2, notebook 02")
+# =========================================================================== phase 2: clustering
+CLUSTER_NUMERIC = ["alt_m", "slope_pct", "fert_rank_code"]  # fertility is ordered, so numeric (Gower ranks it)
+CLUSTER_CATEGORICAL = ["landscape_pos", "soil_color"]
 
 
-def fit_candidates(features: pd.DataFrame, k_range: tuple[int, int]) -> pd.DataFrame:
-    """Fit k-prototypes, PAM on Gower distance and FAMD + HDBSCAN; return quality scores. Notebook 02."""
-    raise NotImplementedError("Phase 2, notebook 02")
+def clustering_frame(features: pd.DataFrame, include_agzone: bool) -> pd.DataFrame:
+    """The columns that are clustered, indexed by field. Numeric first, then categorical."""
+    cats = CLUSTER_CATEGORICAL + ([config.AGZONE] if include_agzone else [])
+    X = features.set_index(config.FIELD_ID)[CLUSTER_NUMERIC + cats].copy()
+    X[CLUSTER_NUMERIC] = X[CLUSTER_NUMERIC].astype(float)
+    X[cats] = X[cats].astype(str)
+    if X.isna().any().any():
+        raise ValueError("Clustering features must be complete; use the core feature table")
+    return X
 
 
+def categorical_columns(X: pd.DataFrame) -> list[str]:
+    return [c for c in X.columns if c not in CLUSTER_NUMERIC]
+
+
+def gower_distance(X: pd.DataFrame) -> np.ndarray:
+    """Gower distance: each feature contributes equally; numeric differences are scaled by the
+    feature's range, categorical features score 0 (same) or 1 (different)."""
+    import gower
+
+    cats = set(categorical_columns(X))
+    D = gower.gower_matrix(X, cat_features=[c in cats for c in X.columns]).astype(float)
+    D = (D + D.T) / 2  # remove float32 asymmetry
+    np.fill_diagonal(D, 0.0)
+    return D
+
+
+def fit_pam(D: np.ndarray, k: int, seed: int = config.RANDOM_STATE) -> dict:
+    """k-medoids (FasterPAM) on a precomputed distance matrix. Medoids are real fields."""
+    import kmedoids
+
+    res = kmedoids.fasterpam(D, k, init="build", random_state=seed)
+    return {"labels": np.asarray(res.labels), "medoids": np.asarray(res.medoids), "loss": float(res.loss)}
+
+
+def fit_kprototypes(X: pd.DataFrame, k: int, seed: int = config.RANDOM_STATE) -> dict:
+    """k-prototypes on standardised numeric features and raw categorical features."""
+    from kmodes.kprototypes import KPrototypes
+
+    Z = X.copy()
+    num = [c for c in X.columns if c in CLUSTER_NUMERIC]
+    Z[num] = (Z[num] - Z[num].mean()) / Z[num].std()
+    cat_idx = [X.columns.get_loc(c) for c in categorical_columns(X)]
+    model = KPrototypes(n_clusters=k, init="Cao", n_init=config.KPROTO_N_INIT, random_state=seed)
+    labels = model.fit_predict(Z.to_numpy(dtype=object), categorical=cat_idx)
+    return {"labels": np.asarray(labels), "cost": float(model.cost_), "gamma": float(model.gamma)}
+
+
+def famd_coordinates(X: pd.DataFrame, inertia: float = config.FAMD_INERTIA) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """FAMD row coordinates, keeping components until `inertia` of the total is explained.
+
+    Returns (coordinates, summary of every component's share of inertia).
+    """
+    import prince
+
+    n_levels = sum(X[c].nunique() for c in categorical_columns(X))
+    max_comp = len([c for c in X.columns if c in CLUSTER_NUMERIC]) + n_levels - len(categorical_columns(X))
+    famd = prince.FAMD(n_components=max_comp, random_state=config.RANDOM_STATE)
+    famd.fit(X)
+    share = np.asarray(famd.percentage_of_variance_) / 100
+    summary = pd.DataFrame({"component": range(1, len(share) + 1), "share": share,
+                            "cumulative": np.cumsum(share)})
+    keep = int(np.searchsorted(summary["cumulative"].to_numpy(), inertia - 1e-9) + 1)
+    summary["kept"] = summary["component"] <= keep
+    coords = famd.row_coordinates(X).iloc[:, :keep]
+    coords.columns = [f"F{i + 1}" for i in range(keep)]
+    return coords, summary
+
+
+def fit_hdbscan(coords: pd.DataFrame, min_cluster_size: int = config.MIN_TYPE_SIZE) -> dict:
+    """HDBSCAN on FAMD coordinates. Label -1 = noise (no type)."""
+    from sklearn.cluster import HDBSCAN
+
+    labels = HDBSCAN(min_cluster_size=min_cluster_size, copy=True).fit_predict(coords.to_numpy())
+    return {"labels": np.asarray(labels)}
+
+
+def score_labels(D: np.ndarray, labels: np.ndarray) -> dict:
+    """Common yardstick for every candidate: silhouette on the Gower distance (noise excluded),
+    number of types, smallest type and share of fields left as noise."""
+    from sklearn.metrics import silhouette_score
+
+    labels = np.asarray(labels)
+    assigned = labels >= 0
+    types = np.unique(labels[assigned])
+    sizes = pd.Series(labels[assigned]).value_counts()
+    sil = (silhouette_score(D[np.ix_(assigned, assigned)], labels[assigned], metric="precomputed")
+           if len(types) > 1 else np.nan)
+    return {"n_types": len(types), "silhouette": float(sil), "min_type_size": int(sizes.min()) if len(sizes) else 0,
+            "noise_share": float(1 - assigned.mean()),
+            "type_sizes": "/".join(str(int(s)) for s in sorted(sizes, reverse=True))}
+
+
+def _reference_sample(X: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    """One gap-statistic reference dataset: features drawn independently (numeric uniform over
+    the observed range, categorical from the observed level frequencies), so it has no structure."""
+    ref = {}
+    for c in X.columns:
+        if c in CLUSTER_NUMERIC:
+            ref[c] = rng.uniform(X[c].min(), X[c].max(), len(X))
+        else:
+            freq = X[c].value_counts(normalize=True)
+            ref[c] = rng.choice(freq.index.to_numpy(), size=len(X), p=freq.to_numpy())
+    return pd.DataFrame(ref, columns=X.columns)
+
+
+def gap_statistic(X: pd.DataFrame, D: np.ndarray, k_values, n_refs: int = config.GAP_REFERENCES,
+                  seed: int = config.RANDOM_STATE) -> pd.DataFrame:
+    """Gap statistic for PAM (Tibshirani et al. 2001): how much tighter the real types are than
+    types found in structureless reference data. W = total distance of fields to their medoid."""
+    rng = np.random.default_rng(seed)
+    refs = [gower_distance(_reference_sample(X, rng)) for _ in range(n_refs)]
+    rows = []
+    for k in k_values:
+        log_w = np.log(fit_pam(D, k)["loss"])
+        ref_log_w = np.array([np.log(fit_pam(R, k)["loss"]) for R in refs])
+        rows.append({"k": k, "log_W": log_w, "gap": ref_log_w.mean() - log_w,
+                     "gap_se": ref_log_w.std(ddof=1) * np.sqrt(1 + 1 / n_refs)})
+    out = pd.DataFrame(rows)
+    nxt = out["gap"].shift(-1) - out["gap_se"].shift(-1)
+    out["tibshirani_ok"] = out["gap"] >= nxt  # smallest k where this holds is Tibshirani's choice
+    return out
+
+
+def fit_candidates(X: pd.DataFrame, D: np.ndarray, coords: pd.DataFrame,
+                   k_values=config.K_SEARCH) -> tuple[pd.DataFrame, dict]:
+    """Fit PAM and k-prototypes for each k, and HDBSCAN once; score all on the Gower distance.
+
+    Returns (candidate table, {candidate id: labels}).
+    """
+    rows, labels = [], {}
+    for method, fit in (("PAM", lambda k: fit_pam(D, k)), ("k-prototypes", lambda k: fit_kprototypes(X, k))):
+        for k in k_values:
+            row, lab = candidate_row(method, k, fit(k), D)
+            rows.append(row)
+            labels[row["candidate"]] = lab
+    row, lab = candidate_row("FAMD+HDBSCAN", None, fit_hdbscan(coords), D)
+    rows.append(row)
+    labels[row["candidate"]] = lab
+    return add_agreement(pd.DataFrame(rows), labels), labels
+
+
+def candidate_row(method: str, k: int | None, result: dict, D: np.ndarray) -> tuple[dict, np.ndarray]:
+    """One row of the candidate table: id, method, k, the method's own objective, and the common scores."""
+    s = score_labels(D, result["labels"])
+    k = s["n_types"] if k is None else k
+    objective = result.get("loss", result.get("cost", np.nan))
+    row = {"candidate": f"{method} k={k}", "method": method, "k": k, "objective": objective, **s}
+    return row, result["labels"]
+
+
+def add_agreement(table: pd.DataFrame, labels: dict) -> pd.DataFrame:
+    """Best ARI between each candidate and another method's candidate with the same k."""
+    from sklearn.metrics import adjusted_rand_score
+
+    def best(row):
+        others = table[(table["k"] == row["k"]) & (table["method"] != row["method"])]
+        aris = [adjusted_rand_score(labels[row["candidate"]], labels[o]) for o in others["candidate"]]
+        return max(aris) if aris else np.nan
+
+    out = table.copy()
+    out["best_ari_other_method"] = out.apply(best, axis=1)
+    return out
+
+
+def gower_contributions(X: pd.DataFrame) -> pd.DataFrame:
+    """Average dissimilarity each feature adds to the Gower distance between two fields.
+
+    Gower is the mean of these per-feature terms, so a feature with a larger average term pulls
+    the distance, and the clustering, more. Categorical terms are 0/1 mismatches; numeric terms
+    are absolute differences divided by the feature's range.
+    """
+    iu = np.triu_indices(len(X), 1)
+    rows = []
+    for c in X.columns:
+        v = X[c].to_numpy()
+        if c in CLUSTER_NUMERIC:
+            span = v.max() - v.min()
+            d = np.abs(v[:, None] - v[None, :]) / (span if span else 1)
+        else:
+            d = (v[:, None] != v[None, :]).astype(float)
+        rows.append({"feature": c, "kind": "numeric" if c in CLUSTER_NUMERIC else "categorical",
+                     "mean_dissimilarity": float(d[iu].mean())})
+    out = pd.DataFrame(rows)
+    out["share_of_distance"] = out["mean_dissimilarity"] / out["mean_dissimilarity"].sum()
+    return out.sort_values("share_of_distance", ascending=False, ignore_index=True)
+
+
+def shortlist(candidates: pd.DataFrame) -> pd.DataFrame:
+    """Pre-set rule: eligible if k in 3-6, every type >= 30 fields and noise <= 10%; candidates two
+    methods agree on (ARI >= 0.6) rank first, then by silhouette; keep up to 3."""
+    lo, hi = config.N_TYPES_RANGE
+    c = candidates.copy()
+    c["eligible"] = (c["k"].between(lo, hi) & (c["min_type_size"] >= config.MIN_TYPE_SIZE)
+                     & (c["noise_share"] <= config.MAX_NOISE_SHARE))
+    c["agreed"] = c["best_ari_other_method"] >= config.AGREEMENT_ARI
+    ranked = c[c["eligible"]].sort_values(["agreed", "silhouette"], ascending=[False, False])
+    c["shortlisted"] = c["candidate"].isin(ranked["candidate"].head(config.SHORTLIST_SIZE))
+    c["rank"] = c["candidate"].map({cid: i + 1 for i, cid in enumerate(ranked["candidate"])})
+    return c
+
+
+def refit(method: str, k: int, X: pd.DataFrame, D: np.ndarray) -> np.ndarray:
+    """Labels for one method and k on a given feature frame (used for the without-agro-zone run)."""
+    if method == "PAM":
+        return fit_pam(D, k)["labels"]
+    if method == "k-prototypes":
+        return fit_kprototypes(X, k)["labels"]
+    if method == "FAMD+HDBSCAN":
+        coords, _ = famd_coordinates(X)
+        return fit_hdbscan(coords)["labels"]
+    raise ValueError(method)
+
+
+def profile_table(X: pd.DataFrame, labels: np.ndarray) -> pd.DataFrame:
+    """First profile of each type: size, median altitude and slope, share rated high fertility,
+    and the most common level of each categorical feature (with its share)."""
+    df = X.copy()
+    df["type"] = labels
+    df = df[df["type"] >= 0]
+    rows = []
+    for t, g in df.groupby("type"):
+        row = {"type": int(t), "fields": len(g), "median_alt_m": g["alt_m"].median(),
+               "median_slope_pct": g["slope_pct"].median(), "share_high_fertility": (g["fert_rank_code"] > 0).mean()}
+        for c in categorical_columns(X):
+            top = g[c].value_counts(normalize=True)
+            row[c] = f"{top.index[0]} ({top.iloc[0]:.0%})"
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+# =========================================================================== phase 3: planned
 def bootstrap_stability(features: pd.DataFrame, method: str, k: int, n_boot: int) -> pd.DataFrame:
     """Jaccard similarity of each type across bootstrap resamples. Notebook 03."""
     raise NotImplementedError("Phase 3, notebook 03")

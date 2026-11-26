@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 · November 2026
+
+Notebook 02, field typology.
+
+- Notebook 02 compares PAM on Gower distance, k-prototypes and FAMD + HDBSCAN for k = 2–8 on one yardstick (silhouette on the Gower distance), adds the gap statistic, and shortlists PAM k = 6, PAM k = 5 and k-prototypes k = 3 by rules fixed in advance (`config.py`). Its D3 check shows that, with agro-zone included, PAM's types largely reproduce the agro-zones.
+- `typology.py`: Gower distance and per-feature contributions, PAM (FasterPAM), k-prototypes, FAMD with an 80% inertia rule, HDBSCAN, gap statistic, candidate scoring, agreement between methods, shortlist rule, type profiles.
+- `run_pipeline.py` runs the typology step; its candidate table matches the notebook's exactly.
+- New dependency: `kmedoids==0.5.5`.
+- Tests for the clustering steps, including Gower distance against a hand calculation and the shortlist rules.
+- Chart colours checked with the dataviz palette validator. The method colours in notebook 02 pass every check. The blue heatmap ramp in notebook 01 failed the light-end contrast check (lightest cell 1.25:1 against the page), so the heatmaps now use matplotlib's Blues from 45% upwards (2.13:1, all checks pass), with 2px cell gaps and cell text chosen for contrast. Only the two heatmap figures changed; no numbers changed.
+
 ## 0.2.1 · November 2026
 
 - Pinned the libraries added for this project, as installed in the `maize-typology` environment (Python 3.13.18): kmodes 0.12.2, prince 0.23.1, gower 0.1.2, econml 0.17.1, shap 0.54.1.

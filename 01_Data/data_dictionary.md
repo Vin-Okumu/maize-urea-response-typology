@@ -30,6 +30,16 @@ The input, `combined_dataset.csv`, has the columns documented in project 1's [da
 
 The merges and decisions are recorded in [`03_Report/tables/nb01_decisions.json`](../03_Report/tables/nb01_decisions.json).
 
+## `field_typology_candidates.csv`: one row per field-season (notebook 02)
+
+| Column | Meaning |
+|---|---|
+| `field_season_id` | Field + season |
+| `<candidate>` (e.g. `PAM k=6`) | Type number (0, 1, …) the field gets under each shortlisted candidate, with agro-zone included; -1 would mean noise (HDBSCAN only) |
+| `<candidate> (no agro-zone)` | The same method and k refitted without agro-zone (decision D3 check) |
+
+The shortlist and its ranking are in [`03_Report/tables/nb02_shortlist.json`](../03_Report/tables/nb02_shortlist.json).
+
 ## `field_response.csv`: one row per field-season (`data.response_table`)
 
 | Column | Meaning |

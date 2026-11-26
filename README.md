@@ -38,12 +38,14 @@ Success measures, scope, risks and decision points are in the [charter](00_Proje
 
 **Feature design (notebook 01).** Every trial field appears in one season only. Three field descriptors (slope position, soil depth, rockiness) were not recorded in 22B, so clustering uses the **core set** recorded for all 397 fields: altitude, slope, landscape position, soil colour and the farmer's fertility rating. Rare categories are merged by agronomic family, pending agronomist sign-off. Agro-zone is strongly associated with mega-environment but not the same (ARI 0.46), so it is included in the clustering and tested in and out. *[NB01 Findings]*
 
+**Field typology (notebook 02).** Three methods were compared on one yardstick. Structure is weak (silhouettes of 0.29 or lower in the 3–6 range) and the methods don't agree (best ARI 0.31). Each method's types follow mostly one feature. With agro-zone included, PAM's types largely reproduce the agro-zones (ARI up to 0.72); without it, they follow soil colour. Three candidates go to the stability tests: PAM k = 6, PAM k = 5 and k-prototypes k = 3. Notebook 03 will also compare them with simply using agro-zone as the grouping. *[NB02 Findings]*
+
 ## Notebooks
 
 | Notebook | Objective | What's inside | Status |
 |---|:---:|---|:---:|
 | [01 Feature design](02_Notebooks/01_feature_design.ipynb) | 1 | Field variables, missingness by season, category merges, agro-zone overlap, fertility rating vs. pH | **done** |
-| [02 Field typology](02_Notebooks/02_field_typology.ipynb) | 1 | k-prototypes, PAM on Gower distance, FAMD + HDBSCAN | planned |
+| [02 Field typology](02_Notebooks/02_field_typology.ipynb) | 1 | k-prototypes, PAM on Gower distance, FAMD + HDBSCAN; gap statistic; agro-zone sensitivity | **done** |
 | [03 Typology validation](02_Notebooks/03_typology_validation.ipynb) | 1 | Bootstrap stability, season hold-out, overlap with mega-environments, type profiles | planned |
 | [04 Response by field type](02_Notebooks/04_response_by_field_type.ipynb) | 2 | Mixed model with field type × treatment; field type vs. mega-environment | planned |
 | [05 Response by field](02_Notebooks/05_field_level_response.ipynb) | 2 | Known-truth simulation, causal forest / DR-learner, SHAP, Qini curves | planned |

@@ -102,6 +102,16 @@ CATEGORY_FAMILIES = {
 FERT_RANK_ORDER = ["less_than_medium", "medium", "high"]
 FERT_RANK_MERGED_ORDER = ["medium_or_lower", "high"]
 
+# --------------------------------------------------------------------------- notebook 02 rules
+# Fixed before notebook 02 was run (agreed with the analyst).
+K_SEARCH = range(2, 9)           # k = 2-8 is searched; only N_TYPES_RANGE (3-6) can be shortlisted
+MAX_NOISE_SHARE = 0.10           # HDBSCAN candidates may leave at most 10% of fields unassigned
+AGREEMENT_ARI = 0.60             # two methods "agree" at the same k if ARI >= 0.6
+SHORTLIST_SIZE = 3               # up to 3 candidates go on to notebook 03
+FAMD_INERTIA = 0.80              # keep FAMD components until 80% of inertia is explained
+KPROTO_N_INIT = 10               # random starts for k-prototypes
+GAP_REFERENCES = 20              # reference datasets for the gap statistic
+
 # --------------------------------------------------------------------------- charter thresholds
 N_TYPES_RANGE = (3, 6)          # objective 1 success measure
 STABILITY_TARGET_JACCARD = 0.75  # objective 1 success measure

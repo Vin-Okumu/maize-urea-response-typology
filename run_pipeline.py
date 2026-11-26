@@ -20,7 +20,6 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
 PLANNED_STEPS = [
-    ("2. Field typology", "notebook 02"),
     ("3. Typology validation", "notebook 03"),
     ("4. Response by field type", "notebook 04"),
     ("5. Response by field", "notebook 05"),
@@ -64,10 +63,21 @@ def main() -> None:
     merges = ty.propose_merges(ty.category_frequencies(fields))
     overlap = ty.agzone_overlap(fields)
     fields = ty.fill_altitude(fields)
+    feature_tables = {}
     for name in ("core", "extended"):
-        ty.feature_matrix(fields, merges, name, include_agzone=overlap["include_agzone"]).to_csv(
-            out.processed / f"field_features_{name}.csv", index=False)
+        feature_tables[name] = ty.feature_matrix(fields, merges, name, include_agzone=overlap["include_agzone"])
+        feature_tables[name].to_csv(out.processed / f"field_features_{name}.csv", index=False)
     step(f"1b. Features: main set '{d1['main_feature_set']}', agro-zone included: {overlap['include_agzone']}")
+
+    # 2. Field typology (notebook 02) ------------------------------------------------------
+    X = ty.clustering_frame(feature_tables[d1["main_feature_set"]], include_agzone=overlap["include_agzone"])
+    D = ty.gower_distance(X)
+    coords, _ = ty.famd_coordinates(X)
+    candidates, labels = ty.fit_candidates(X, D, coords)
+    candidates = ty.shortlist(candidates)
+    candidates.to_csv(out.tables / "nb02_typology_candidates.csv", index=False)
+    short = candidates.loc[candidates["shortlisted"]].sort_values("rank")["candidate"].tolist()
+    step(f"2. Field typology: {len(candidates)} candidates, shortlisted {', '.join(short)}")
 
     for name, source in PLANNED_STEPS:
         step(f"{name}: not built yet ({source})")

@@ -10,7 +10,8 @@ matplotlib==3.11.0
 # Objective 1: field typology (mixed numeric + categorical data)
 kmodes==0.12.2        # k-prototypes
 prince==0.23.1        # FAMD (factor analysis of mixed data)
-gower==0.1.2          # Gower distance for PAM
+gower==0.1.2          # Gower distance
+kmedoids==0.5.5       # PAM (FasterPAM) on the Gower distance
 
 # Objective 2: response by field (causal ML)
 econml==0.17.1        # causal forest, DR-learner, policy trees

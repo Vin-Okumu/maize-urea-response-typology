@@ -192,7 +192,7 @@ Measured in notebook 01 before the feature sets were fixed:
 |---|---|---|---|
 | D1 | Cluster on the core feature set (all seasons) or the extended set (more detail, fewer fields)? | Analyst, agronomists | **Decided:** core set is the main set; extended set is a sensitivity check *[NB01 §2]* |
 | D2 | Approve category merges for `soil_color`, `fert_rank` and the other categorical features | Agronomists | **Proposed**, awaiting sign-off; lower-slope positions stay rare and are referred to the agronomists *[NB01 §3]* |
-| D3 | Include `agzone` in clustering, or keep it only for comparison? | Analyst, R&D lead | **Decided:** included (ARI below the 0.5 cut-off); notebook 02 also runs without it *[NB01 §4]* |
+| D3 | Include `agzone` in clustering, or keep it only for comparison? | Analyst, R&D lead | **Decided:** included (ARI below the 0.5 cut-off) *[NB01 §4]*. Notebook 02 found that with agro-zone, PAM's types largely reproduce the agro-zones; without it, they follow soil colour *[NB02 §7]*. Notebook 03 compares the shortlist with agro-zone itself as the grouping |
 | D4 | What extra gain makes targeted advice worth the added complexity? (proposed: ≥ 10% higher net benefit, or a VCR below 2 for some type under the uniform rule) | R&D lead | Before phase 6 |
 | O1 | Confirm which field variables enumerators can reliably collect every season | Field / M&E team | Phase 1 |
 | O2 | Run CHIRPS and SoilGrids enrichment on the real data (carried over from project 1) | Analyst | Phase 1 |

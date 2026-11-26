@@ -1,0 +1,31 @@
+{
+  "include_agzone": true,
+  "shortlist": [
+    {
+      "candidate": "PAM k=6",
+      "method": "PAM",
+      "k": 6,
+      "rank": 1.0,
+      "silhouette": 0.2875451847274998,
+      "type_sizes": "81/76/72/65/52/51"
+    },
+    {
+      "candidate": "PAM k=5",
+      "method": "PAM",
+      "k": 5,
+      "rank": 2.0,
+      "silhouette": 0.25822173176615476,
+      "type_sizes": "104/90/74/69/60"
+    },
+    {
+      "candidate": "k-prototypes k=3",
+      "method": "k-prototypes",
+      "k": 3,
+      "rank": 3.0,
+      "silhouette": 0.21780234167632917,
+      "type_sizes": "207/128/62"
+    }
+  ],
+  "any_agreement_between_methods": false,
+  "gap_statistic_choice_k": 3
+}
