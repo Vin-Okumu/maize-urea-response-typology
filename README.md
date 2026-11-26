@@ -25,7 +25,7 @@ In an earlier project ([`maize-yield-optimization`](https://github.com/Vin-Okumu
 
 But farms differ. Some sit high in the hills, some lower down; some farmers rate their soil as rich, others as poor. So a manager at Evergreen might have fairly asked:
 
-> *"Is one rule for everyone wasting fertilizer on some fields, and missing a bigger gain on others?"*
+> *"Could the one rule for everyone be wasting fertilizer on some fields, and missing a bigger gain on others?"*
 
 ## The answer in 30 seconds
 
@@ -62,7 +62,7 @@ Two things make the conclusions trustworthy:
 
 ## Try it: the decision tool
 
-<p align="center"><a href="03_Report/decision_tool/index.html"><b>Open the decision tool →</b></a></p>
+<p align="center"><a href="03_Report/decision_tool/index.html"><b> Open the decision tool </b></a></p>
 
 A single web page for extension officers that **works without internet** and on a phone:
 
