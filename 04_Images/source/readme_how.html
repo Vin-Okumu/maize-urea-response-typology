@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<link href="readme_style.css" rel="stylesheet">
+<style>
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 26px; align-items: stretch; }
+  .step { position: relative; padding: 20px 18px 20px; margin-right: 22px; }
+  .step:last-child { margin-right: 0; }
+  .step:not(:last-child)::after { content: ""; position: absolute; right: -20px; top: 44px; border: 9px solid transparent; border-left: 12px solid #2f7d3a; }
+  .num { width: 34px; height: 34px; border-radius: 50%; background: #1f4a2c; color: #e0a52c; font-weight: 700; display: grid; place-items: center; font-size: 16px; }
+  .step h3 { font-size: 17px; color: #1f4a2c; margin: 12px 0 6px; line-height: 1.25; }
+  .step p { font-size: 14px; color: #4a5a4d; line-height: 1.4; }
+  .step .res { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #c9d6c6; font-size: 14px; color: #1d2b20; font-weight: 600; line-height: 1.35; }
+  .step .res span { display: block; font-weight: 400; color: #6b7a6e; font-size: 12px; margin-top: 3px; }
+</style></head>
+<body>
+  <div class="eyebrow">How we got there</div>
+  <h2>Five steps, each checked before the next</h2>
+  <p class="lede">The rules for every decision were written down before each step was run, so the data could not be bent to fit an answer.</p>
+  <div class="flow">
+    <div class="step panel"><div class="num">1</div><h3>Describe each field</h3><p>Altitude, slope, landscape, soil colour and the farmer's own fertility rating, for all 397 trial fields.</p><div class="res">5 traits, all fields<span>3 others dropped: not recorded in one season</span></div></div>
+    <div class="step panel"><div class="num">2</div><h3>Group similar fields</h3><p>Three computer methods sort the fields into groups, then each grouping is re-tested on resampled data and on a season left out.</p><div class="res">1 grouping holds up<span>3 types: fertility rating + altitude</span></div></div>
+    <div class="step panel"><div class="num">3</div><h3>Compare the response to Urea</h3><p>Does each type gain more or less from the extra Urea? And could the trial have spotted a difference if there were one?</p><div class="res">Same response in all types<span>A half-tonne difference would have shown</span></div></div>
+    <div class="step panel"><div class="num">4</div><h3>Put it in money</h3><p>Value of the extra maize against the cost of the extra Urea, for one rule versus advice tailored to each type.</p><div class="res">One rule earns most<span>Tailored advice: about 9% less</span></div></div>
+    <div class="step panel"><div class="num">5</div><h3>Build a field tool</h3><p>An offline page for extension officers: the recommendation, a price check, and two questions to place a field in its type.</p><div class="res">Works offline, on a phone<span>Checked in a browser</span></div></div>
+  </div>
+  <p class="note">Synthetic data mirroring a three-season Rwanda trial · details in the analysis report, sections 3–4.</p>
+</body></html>

@@ -7,6 +7,8 @@ Analysis report.
 - `03_Report/analysis_report.md`: summary, objectives, data, methods, results by phase with 9 figures, limitations, recommendations and sources. Every number is cited to a notebook (*[NB04 §7]*) or to project 1's published documents; none comes from analysis outside the notebooks.
 - Section 5, "What changed during the analysis", lists every rule or method that changed after it was set, every statement corrected, and the effect of each on the results. That includes the power simulation's failed first run (37% false positives) and the replaced SHAP values.
 - README status updated to "analysis complete", with links to the report and the decision tool.
+- README rewritten for a non-technical reader: the question, the answer in 30 seconds, what was found, how, the decision tool, what it means for Evergreen and the honest limits. Technical detail (methods table, run instructions, structure) moved into collapsible sections.
+- Four plain-language README visuals in `04_Images/readme/`: three field types with their gains, one rule vs. tailored advice, the subsidy effect, and the five-step method. Rendered from HTML sources in `04_Images/source/`; every number is taken from the analysis report.
 - README cover (`04_Images/Cover.png`) and GitHub social preview (`04_Images/GitHub social preview.png`), in the same visual family as project 1. Rendered from HTML sources in `04_Images/source/`; their numbers come from the report.
 
 ## 0.8.0 · November 2026

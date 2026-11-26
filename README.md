@@ -5,66 +5,116 @@
 <h1 align="center">Who responds to Urea?</h1>
 
 <p align="center">
-  <b>Field typology and targeted fertilizer advice for Evergreen's maize trials in Rwanda</b><br>
-  Python · Clustering on mixed data · Mixed-effects models · Causal ML · Policy economics
+  <b>Do some maize fields gain more from extra fertilizer than others?<br>A follow-up study for Evergreen, an agricultural organisation working with farmers in Rwanda.</b>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.13-blue">
+  <a href="03_Report/analysis_report.md"><img src="https://img.shields.io/badge/read-the%20report-1f4a2c"></a>
+  <a href="03_Report/decision_tool/index.html"><img src="https://img.shields.io/badge/try-the%20decision%20tool-e0a52c"></a>
   <img src="https://img.shields.io/badge/status-analysis%20complete-brightgreen">
-  <img src="https://img.shields.io/badge/tests-pytest-brightgreen">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
-> **Status: analysis complete.** Read the **[analysis report](03_Report/analysis_report.md)** for the full account, or open the **[decision tool](03_Report/decision_tool/index.html)**. The [project charter](00_Project_Management/project_charter.md) sets out the objectives and plan. The client deck is still to come.
-
-> **About the data.** The original trial data is confidential, so this repository runs on the **synthetic dataset** from [`maize-yield-optimization`](https://github.com/Vin-Okumu/maize-yield-optimization), which has the same structure and data-quality problems. Results will show the method, not Evergreen's actual findings.
+> **About the data.** Evergreen's trial data is confidential, so everything here runs on a realistic **made-up (synthetic) version** of it, with the same layout and the same flaws. The results show how the work is done; they are not Evergreen's actual findings.
 
 ---
 
-## Where this starts
+## The question
 
-The first project, [`maize-yield-optimization`](https://github.com/Vin-Okumu/maize-yield-optimization), found that **100 kg/ha of Urea, all at V6** gave **+0.55 t/ha** over the current 50 kg/ha and returned **3.4 francs** of maize per franc of extra Urea. It ranked first in every mega-environment, so Evergreen now gives one recommendation everywhere. The treatment × mega-environment interaction, however, was borderline (**p = 0.08**). *[Project 1 README, "At a glance" and "The key result"]*
+In an earlier project ([`maize-yield-optimization`](https://github.com/Vin-Okumu/maize-yield-optimization)), Evergreen's trial showed that giving maize **100 kg of Urea fertilizer per hectare, all at the six-leaf stage**, instead of today's 50 kg, adds about half a tonne of maize per hectare and pays farmers back well. Evergreen now gives that advice to everyone.
 
-So the average answer is settled. This project asks whether it hides fields that gain little from the extra Urea, or fields that gain much more.
+But farms differ. Some sit high in the hills, some lower down; some farmers rate their soil as rich, others as poor. So a manager at Evergreen might fairly ask:
 
-## Objectives
+> *"Is one rule for everyone wasting fertilizer on some fields, and missing a bigger gain on others?"*
 
-| # | Objective | The executive's question |
-|---|---|---|
-| **1** | **Field typology:** group the trial fields by altitude, soil, slope, agro-zone and fertility rating, and compare the groups with the mega-environments | *"Are our farms really divided the way our mega-environments say?"* |
-| **2** | **Urea response by field type and by field:** find where the extra Urea is wasted or under-used | *"Where is '100 kg at V6' wasting farmers' money, and where could it earn more?"* |
-| **3** | **Targeted advice:** test whether it pays more than one rule for everyone, and make it usable in the field | *"If we target advice, do farmers earn more, and can extension officers apply it?"* |
+## The answer in 30 seconds
 
-Success measures, scope, risks and decision points are in the [charter](00_Project_Management/project_charter.md).
+* **Evergreen's fields fall into three simple types**, which an extension officer can tell apart with two questions: *how high is the field?* and *does the farmer rate it as high fertility?*
+* **All three types gain about the same** from the extra Urea: roughly half a tonne of maize per hectare.
+* **The trial was big enough to notice a real difference** of about half a tonne between types, and found none.
+* **Tailoring the advice to each type would earn farmers about 9% less** than keeping one rule for everyone.
+* **So: keep one recommendation for every field.** But it depends on the fertilizer subsidy: without it, the extra Urea stops paying in two of the three types.
 
-## Progress
+---
 
-**Feature design (notebook 01).** Every trial field appears in one season only. Three field descriptors (slope position, soil depth, rockiness) were not recorded in 22B, so clustering uses the **core set** recorded for all 397 fields: altitude, slope, landscape position, soil colour and the farmer's fertility rating. Rare categories are merged by agronomic family, pending agronomist sign-off. Agro-zone is strongly associated with mega-environment but not the same (ARI 0.46), so it is included in the clustering and tested in and out. *[NB01 Findings]*
+## What we found
 
-**Field typology (notebook 02).** Three methods were compared on one yardstick. Structure is weak (silhouettes of 0.29 or lower in the 3–6 range) and the methods don't agree (best ARI 0.31). Each method's types follow mostly one feature. With agro-zone included, PAM's types largely reproduce the agro-zones (ARI up to 0.72); without it, they follow soil colour. Three candidates go to the stability tests: PAM k = 6, PAM k = 5 and k-prototypes k = 3. Notebook 03 will also compare them with simply using agro-zone as the grouping. *[NB02 Findings]*
+<p align="center"><img src="04_Images/readme/field_types.png" width="100%" alt="Three kinds of field, each gaining about half a tonne per hectare from the extra Urea"></p>
 
-**Typology validation (notebook 03).** Only **k-prototypes k = 3** is stable (weakest type: bootstrap Jaccard 0.98) and holds for a season left out (22B hold-out ARI 1.00). It overlaps little with agro-zone (ARI 0.18), so it passes the phase 3 gate and goes forward to the response analysis. The PAM candidates fail: their stable parts are single agro-zones. The three types follow two simple rules: fields the farmer rates *high* fertility; other fields above about 1,880 m; other fields below it. An extension officer can apply that with a GPS reading and one question. *[NB03 Findings]*
+The three types are **high-fertility fields** (as rated by the farmer), **highland fields** (above about 1,890 m) and **lower-altitude fields**. Each gains roughly the same from the extra Urea. The high-fertility group has the fewest trial fields, so its estimate is the least precise, but it still points the same way.
 
-**Response by field type (notebook 04).** **100 kg/ha at V6 (D) adds 0.49–0.59 t/ha in every field type**, close to project 1's +0.55 t/ha overall. The pre-specified field type × treatment test reaches p = 0.047, but only because of one implausible 55 t/ha plot; without it, p = 0.385. No grouping (field type, mega-environment or agro-zone) lets the response differ enough to be worth the extra parameters. There is no credible evidence that response to Urea differs between field types, so project 1's single recommendation holds for all of them. *[NB04 Findings]*
+<p align="center"><img src="04_Images/readme/one_rule.png" width="100%" alt="One rule for every field earns about 158,000 RWF per hectare, tailored advice about 9 to 10 percent less"></p>
 
-**Response by field (notebook 05).** A known-truth simulation shows the trial **could detect about 0.49 t/ha of extra gain** from D in the smallest field type (80% power, 3% false-positive rate), so differences of half a tonne or more would most likely have been seen. A causal forest looking for differences field by field needs about 1.5 t/ha to pass its own check, and on the real data its predictions point the wrong way. In a trial of this size, testing a few groups chosen in advance is far more sensitive than searching field by field. The simulation's first version gave a 37% false-positive rate; the notebook explains the fix. *[NB05 Findings]*
+Giving different advice to different types of field **looked** attractive at first: one unusual record suggested a different timing for high-fertility fields. Tested fairly, on fields the advice wasn't built from, it **earned farmers less**. That record turned out to be a probable data-entry error (55 tonnes per hectare, about ten times a normal maize yield).
 
-**Targeting economics (notebook 06).** At current subsidised prices, **100 kg/ha at V6 pays in every field type** (value-cost ratio 3.4–4.1) and earns farmers about **158,000 RWF/ha** more than current practice. Scored on fields they weren't chosen on, both targeted rules (best treatment per type, and a policy tree) earn **about 9–10% less** than one rule for everyone. The in-sample appeal of "C for high-fertility fields" comes from one implausible plot. Decision D4: **keep the uniform recommendation.** Without the Urea subsidy (2022 unsubsidised prices), the extra Urea becomes unprofitable in two of the three types and only marginal in the third. *[NB06 Findings]*
+<p align="center"><img src="04_Images/readme/subsidy.png" width="100%" alt="The extra Urea pays back 3.4 to 4.1 times its cost with today's subsidy, but falls below 2 in two field types without it"></p>
 
-**Classifier and decision tool (notebook 07).** Two questions, altitude and the farmer's fertility rating, place 99.5% of fields in the right type. The rule: rated high fertility → type 2; otherwise above about 1,893 m → type 0; otherwise type 1. The **[decision tool](03_Report/decision_tool/index.html)** is a single offline page for extension officers. It leads with the one recommendation, checks it at the officer's own Urea and maize prices (value-cost ratio, the chance it falls below 2, net benefit, break-even Urea price), and optionally places the field in its type. *[NB07 Findings]*
+At today's subsidised prices, every franc spent on the extra Urea brings back **3 to 4 francs of maize** in every type of field. Without the subsidy, that falls to around 2 or below, the point where most farmers would no longer find it worth it.
 
-## Notebooks
+## How we got there
 
-| Notebook | Objective | What's inside | Status |
-|---|:---:|---|:---:|
-| [01 Feature design](02_Notebooks/01_feature_design.ipynb) | 1 | Field variables, missingness by season, category merges, agro-zone overlap, fertility rating vs. pH | **done** |
-| [02 Field typology](02_Notebooks/02_field_typology.ipynb) | 1 | k-prototypes, PAM on Gower distance, FAMD + HDBSCAN; gap statistic; agro-zone sensitivity | **done** |
-| [03 Typology validation](02_Notebooks/03_typology_validation.ipynb) | 1 | Bootstrap stability, season hold-out, comparison with agro-zone and mega-environment, phase 3 gate, type profiles | **done** |
-| [04 Response by field type](02_Notebooks/04_response_by_field_type.ipynb) | 2 | Mixed model with field type × treatment; gains by type; field type vs. mega-environment and agro-zone; sensitivity to the flagged yield | **done** |
-| [05 Response by field](02_Notebooks/05_field_level_response.ipynb) | 2 | Known-truth simulation and power, causal forest with calibration test, group gains, Qini curves, SHAP | **done** |
-| [06 Targeting economics](02_Notebooks/06_targeting_economics.ipynb) | 3 | VCR and net benefit by type, cross-validated uniform vs. targeted rules, decision D4, price sensitivity, trial priorities | **done** |
-| [07 Classifier and advisory](02_Notebooks/07_field_classifier_and_advisory.ipynb) | 3 | Field-type classifier, missing-answer test, offline decision tool, headline results | **done** |
+<p align="center"><img src="04_Images/readme/how.png" width="100%" alt="Five steps: describe each field, group similar fields, compare the response, put it in money, build a field tool"></p>
+
+Two things make the conclusions trustworthy:
+
+* **The rules came first.** Every threshold, such as how stable a group must be or how big a gain must be to count, was written down before each step was run.
+* **Mistakes are on the record.** Twice a method failed its own check and had to be replaced: once it would have overstated how sensitive the trial was, and once it misexplained a model. Both are documented, with what they would have changed, in [section 5 of the report](03_Report/analysis_report.md#5-what-changed-during-the-analysis).
+
+## Try it: the decision tool
+
+<p align="center"><a href="03_Report/decision_tool/index.html"><b>Open the decision tool →</b></a></p>
+
+A single web page for extension officers that **works without internet** and on a phone:
+
+1. **The recommendation:** 100 kg/ha of Urea, all at the six-leaf stage.
+2. **Does it pay at your prices?** Type in today's Urea and maize prices to see what the farmer gets back, and where it stops paying.
+3. **Which type of field is this?** Two questions (altitude and the farmer's fertility rating) place the field in its type.
+4. **Why one rule?** The evidence, in five short points.
+
+To use it, download [`index.html`](03_Report/decision_tool/index.html) and open it in any browser.
+
+## What this means for Evergreen
+
+1. **Keep one recommendation** for every field: 100 kg/ha of Urea at the six-leaf stage.
+2. **Watch the fertilizer subsidy and maize prices.** If Urea gets much dearer or maize much cheaper, the advice may stop paying, high-fertility fields first. The tool lets officers check.
+3. **If you want to know more, design the next trial for it.** About four times as many high-fertility fields would show whether they respond differently. Advice for individual fields would need several test plots per field, not just more farms.
+
+## The honest limits
+
+* The numbers come from **synthetic data**, built so that every field responds the same way. On the real trial data, the same steps might find differences.
+* Each field had **one test plot per treatment**, so any single field's result is noisy. Advice field by field isn't possible with this design.
+* The economics count **fertilizer cost and maize value only**, not labour or transport.
+* The fertility rating is the **farmer's own judgement**, and it matches soil measurements only loosely.
+
+---
+
+## What's in this project
+
+| | |
+|---|---|
+| 📄 [Analysis report](03_Report/analysis_report.md) | The full account: methods, results, what changed along the way, limitations and sources |
+| 🧭 [Decision tool](03_Report/decision_tool/index.html) | Offline page for extension officers |
+| 📋 [Project charter](00_Project_Management/project_charter.md) | Objectives, scope, decisions and risks, set before the analysis began |
+| 📓 [Notebooks](02_Notebooks) | Seven step-by-step notebooks with all the analysis |
+| 📝 [Changelog](CHANGELOG.md) | Every change, version by version |
+
+<details>
+<summary><b>Mmethods at a glance</b></summary>
+
+<br>
+
+| Step | Notebook | Methods | Key result |
+|---|---|---|---|
+| 1. Feature design | [01](02_Notebooks/01_feature_design.ipynb) | Missingness by season, rare-category merges, agro-zone overlap (ARI, Cramér's V), fertility rating vs. pH | Core set of 5 traits for all 397 fields |
+| 2. Field typology | [02](02_Notebooks/02_field_typology.ipynb) | Gower distance, PAM (FasterPAM), k-prototypes, FAMD + HDBSCAN, gap statistic | Weak structure (silhouette ≤ 0.29); methods disagree |
+| 3. Validation | [03](02_Notebooks/03_typology_validation.ipynb) | 200-resample bootstrap Jaccard (Hennig), season hold-out, gate rules | k-prototypes k = 3 passes (weakest type 0.98) |
+| 4. Response by type | [04](02_Notebooks/04_response_by_field_type.ipynb) | Linear mixed models, likelihood-ratio tests, Holm correction, AIC/BIC | No credible difference: p = 0.047 → 0.385 without one flagged plot |
+| 5. Response by field | [05](02_Notebooks/05_field_level_response.ipynb) | Known-truth power simulation, cross-fitted causal forest (econml), BLP calibration, GATES, Qini, SHAP | Detectable difference ≈ 0.49 t/ha; field-level result uninformative |
+| 6. Economics | [06](02_Notebooks/06_targeting_economics.ipynb) | Value-cost ratio with resampling, cross-validated policy evaluation, policy tree | Targeted rules earn 9–10% less out of sample |
+| 7. Advice | [07](02_Notebooks/07_field_classifier_and_advisory.ipynb) | Shallow tree vs. gradient boosting, missing-answer test, offline HTML tool | Two questions classify 99.5% of fields |
+
+Every number in the report and in these images is cited to the notebook that produced it. `run_pipeline.py` reproduces every key table byte for byte, and 52 tests check the code.
+</details>
 
 <details>
 <summary><b>Run it yourself</b></summary>
@@ -76,9 +126,10 @@ conda env create -f environment.yml
 conda activate maize-typology
 python -m ipykernel install --user --name maize-typology --display-name "Python (maize-typology)"   # notebook kernel, once
 
-python run_pipeline.py      # runs every step built so far
-pytest -q                   # runs the tests
-jupyter lab                 # notebooks 01 → 07
+python run_pipeline.py          # every step (about 20 minutes)
+python run_pipeline.py --fast   # skips the two slowest steps (about 4 minutes)
+pytest -q                       # runs the tests
+jupyter lab                     # notebooks 01 → 07
 ```
 
 The synthetic input (`01_Data/sample/combined_dataset.csv`) is committed, so nothing else is needed. To rebuild it, or to use the confidential data, see [`01_Data/README.md`](01_Data/README.md).
@@ -94,16 +145,16 @@ maize-urea-response-typology/
 │   ├── sample/              synthetic combined dataset from project 1 (committed)
 │   ├── raw/                 real combined dataset (git-ignored)
 │   ├── processed/           field tables, typology (generated, git-ignored)
-│   ├── external/            CHIRPS / SoilGrids extracts (git-ignored)
 │   └── data_dictionary.md
 ├── 02_Notebooks/            01–07 analysis walkthrough
 ├── 03_Report/
+│   ├── analysis_report.md
 │   ├── figures/  tables/
 │   ├── decision_tool/       offline HTML advisory tool
-│   └── reports/             client deck
-├── 04_Images/               banners
+│   └── reports/             client deck (to come)
+├── 04_Images/               cover, social preview, README visuals (+ their HTML sources)
 ├── scripts/                 import of project 1's combined dataset
-├── src/typology/            config · data · typology · response · advisory
+├── src/typology/            config · data · typology · response · advisory · templates
 ├── tests/
 ├── run_pipeline.py
 ├── environment.yml · requirements.txt
@@ -115,7 +166,7 @@ maize-urea-response-typology/
 
 ## Need something similar?
 
-I help organizations, NGOs and researchers turn messy field-trial and survey data into clear, defensible decisions: experimental analysis, mixed models, predictive modelling, and reports and tools that non-technical teams can act on.
+I help organisations, NGOs and researchers turn messy field-trial and survey data into clear, defensible decisions: experimental analysis, mixed models, predictive modelling, and reports and tools that non-technical teams can act on.
 
 Have a similar project? Invite me on [Upwork](https://www.upwork.com/freelancers/uv23o9) · Connect on [LinkedIn](https://www.linkedin.com/in/vince-okumu23/) · Email vinny.otieno23@gmail.com
 

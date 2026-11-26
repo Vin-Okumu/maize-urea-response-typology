@@ -1,0 +1,10 @@
+/* Shared style for the README visuals: same family as the cover (dark green, gold, light green). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1200px; }
+body { background: #eef3ec; font-family: Inter, system-ui, sans-serif; color: #1d2b20; padding: 36px 44px 30px; }
+.eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #2f7d3a; }
+h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 38px; line-height: 1.1; color: #1f4a2c; margin: 8px 0 6px; }
+.lede { font-size: 18px; color: #3b4a3e; line-height: 1.45; max-width: 980px; }
+.note { font-size: 14px; color: #5b6a5e; margin-top: 18px; line-height: 1.45; }
+.panel { background: #fbfdfa; border: 1px solid #d7e2d4; border-radius: 14px; }
+.gold { color: #b9800f; }

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<link href="readme_style.css" rel="stylesheet">
+<style>
+  .chart { margin-top: 24px; padding: 24px 30px 18px; }
+  .plot { position: relative; margin-left: 260px; height: 252px; }
+  .zone { position: absolute; top: 0; bottom: 0; }
+  .zone.bad { background: #f6efe0; }
+  .zone.good { background: #e8f2e6; }
+  .zlab { position: absolute; top: 6px; font-size: 13px; font-weight: 600; }
+  .line2 { position: absolute; top: 0; bottom: 0; width: 2px; background: #1d2b20; }
+  .row { position: absolute; left: -260px; right: 0; height: 64px; display: flex; align-items: center; }
+  .rlab { width: 250px; font-size: 16px; font-weight: 600; color: #1d2b20; }
+  .rlab span { display: block; font-size: 12px; font-weight: 400; color: #6b7a6e; }
+  .conn { position: absolute; height: 2px; background: #b9c4b7; }
+  .dot { position: absolute; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; border: 3px solid #fbfdfa; }
+  .dot.now { background: #1f4a2c; }
+  .dot.no { background: #c8871a; }
+  .val { position: absolute; font-size: 13px; font-weight: 700; transform: translateX(-50%); }
+  .axis { margin-left: 260px; position: relative; height: 22px; font-size: 12px; color: #8a978c; }
+  .axis span { position: absolute; transform: translateX(-50%); }
+  .legend { display: flex; gap: 26px; font-size: 14px; color: #3b4a3e; margin: 14px 0 0 260px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 7px; vertical-align: -2px; }
+</style></head>
+<body>
+  <div class="eyebrow">What we found · 3</div>
+  <h2>It pays today, but the subsidy is doing a lot of work</h2>
+  <p class="lede">How many francs of maize each franc spent on the extra Urea brings back. Farmers usually need at least <b>2 back for every 1 spent</b> before an input is worth it.</p>
+  <div class="chart panel">
+    <div class="plot" id="plot"></div>
+    <div class="axis" id="axis"></div>
+    <div class="legend"><span><i style="background:#1f4a2c"></i>2026 prices, Urea subsidised</span><span><i style="background:#c8871a"></i>2022 prices, Urea <b>not</b> subsidised</span></div>
+  </div>
+  <p class="note">Without the subsidy, high-fertility and highland fields fall below 2 and lower-altitude fields only just clear it. At today's prices the extra Urea keeps paying until Urea costs about 1.7 to 2.1 times its current subsidised price. Synthetic data · analysis report §4.7.</p>
+<script>
+  const rows = [  // value-cost ratio of D: 2026 subsidised, 2022 unsubsidised (notebook 06)
+    ["High-fertility fields", "62 fields", 3.368, 1.730],
+    ["Highland fields", "128 fields", 3.747, 1.925],
+    ["Lower-altitude fields", "207 fields", 4.139, 2.126],
+  ];
+  const lo = 1, hi = 4.6, W = document.getElementById("plot").clientWidth;
+  const x = v => (v - lo) / (hi - lo) * W;
+  let s = `<div class="zone bad" style="left:0;width:${x(2)}px"></div><div class="zone good" style="left:${x(2)}px;right:0"></div>`;
+  s += `<div class="zlab" style="left:10px;color:#8a5a00">Not worth it</div><div class="zlab" style="left:${x(2) + 12}px;color:#1f6b33">Worth it</div>`;
+  s += `<div class="line2" style="left:${x(2) - 1}px"></div>`;
+  rows.forEach((r, i) => {
+    const top = 40 + i * 70;
+    s += `<div class="row" style="top:${top}px"><div class="rlab">${r[0]}<span>${r[1]}</span></div></div>`;
+    s += `<div class="conn" style="top:${top + 31}px;left:${x(r[3])}px;width:${x(r[2]) - x(r[3])}px"></div>`;
+    s += `<div class="dot no" style="top:${top + 23}px;left:${x(r[3])}px"></div><div class="dot now" style="top:${top + 23}px;left:${x(r[2])}px"></div>`;
+    s += `<div class="val" style="top:${top + 44}px;left:${x(r[3])}px;color:#8a5a00">${r[3].toFixed(1)}</div>`;
+    s += `<div class="val" style="top:${top + 2}px;left:${x(r[2])}px;color:#1f4a2c">${r[2].toFixed(1)}</div>`;
+  });
+  document.getElementById("plot").innerHTML = s;
+  document.getElementById("axis").innerHTML = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5].map(v => `<span style="left:${x(v)}px">${v}</span>`).join("");
+</script>
+</body></html>

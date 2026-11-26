@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<link href="readme_style.css" rel="stylesheet">
+<style>
+  .chart { margin-top: 24px; padding: 26px 30px 20px; }
+  .row { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: center; margin-bottom: 18px; }
+  .lab b { display: block; font-size: 17px; color: #1d2b20; }
+  .lab span { font-size: 13px; color: #6b7a6e; }
+  .track { position: relative; height: 40px; }
+  .bar { position: absolute; left: 0; top: 4px; height: 32px; border-radius: 0 5px 5px 0; display: flex; align-items: center; padding-left: 14px; font-weight: 700; font-size: 16px; color: #fff; white-space: nowrap; }
+  .bar.win { background: #1f4a2c; }
+  .bar.other { background: #8fa392; }
+  .zero { font-size: 15px; color: #4a5a4d; line-height: 40px; }
+  .axis { margin-left: 318px; position: relative; height: 26px; font-size: 12px; color: #8a978c; border-top: 1px solid #d7e2d4; }
+  .axis span { position: absolute; top: 6px; transform: translateX(-50%); white-space: nowrap; }
+  .axis span:first-child { transform: none; }
+  .axis span:last-child { transform: translateX(-100%); }
+</style></head>
+<body>
+  <div class="eyebrow">What we found · 2</div>
+  <h2>One rule for every field earns farmers the most</h2>
+  <p class="lede">Extra income per hectare compared with today's 50 kg/ha, at 2026 subsidised prices. The tailored rules were always tested on fields they had <b>not</b> been built from; tested on their own fields, they would have looked better than they are.</p>
+  <div class="chart panel">
+    <div class="row"><div class="lab"><b>One rule: 100 kg/ha at V6 for every field</b><span>Project 1's recommendation</span></div><div class="track"><div class="bar win" style="width:98.6%">158,000 RWF/ha</div></div></div>
+    <div class="row"><div class="lab"><b>Best treatment for each field type</b><span>Tailored by field type</span></div><div class="track"><div class="bar other" style="width:89.7%">143,000 RWF/ha &nbsp;·&nbsp; 9% less</div></div></div>
+    <div class="row"><div class="lab"><b>Computer-made rule from field traits</b><span>A small decision tree (policy tree)</span></div><div class="track"><div class="bar other" style="width:89.1%">143,000 RWF/ha &nbsp;·&nbsp; 10% less</div></div></div>
+    <div class="row"><div class="lab"><b>Today's practice: 50 kg/ha at V6</b><span>The starting point</span></div><div class="track"><div class="zero">0 (no extra income)</div></div></div>
+    <div class="axis"><span style="left:0%">0</span><span style="left:25%">40,000</span><span style="left:50%">80,000</span><span style="left:75%">120,000</span><span style="left:100%">160,000 RWF/ha</span></div>
+  </div>
+  <p class="note">392 trial fields with all four test plots; tailored rules chosen on four-fifths of the fields and scored on the other fifth, repeated 20 times. Synthetic data · analysis report §4.6.</p>
+</body></html>
