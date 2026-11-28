@@ -7,16 +7,16 @@
 **Version:** 1.0 (draft) · November 2026  
 **Status:** Scoping, awaiting R&D lead approval
 
-> **Sources.** Every figure in this charter is either reported in project 1's published documents, cited as *[P1 README §…]*, *[P1 Report §…]* or *[P1 Audit AUD-nn]*, or is an open question to be answered in a named notebook of this repository, marked *[NB01]* and so on.
+> **Sources.** Every figure in this charter is either reported in project 1's published documents, cited as *[P1 README §…]*, *[P1 Report §…]* or *[P1 Audit AUD-nn]*, or is an open question to be answered in a named notebook of this repository, marked *[Notebook 1]* and so on.
 
 ---
 
 ## 1. Background
 
-Evergreen ran an on-farm Urea trial over three seasons (21A, 22A and 22B). Each farmer split one maize field into four plots, and each plot got one of four Urea rate-and-timing treatments (A to D, section 5). The first project, `maize-yield-optimization`, found:
+This is a follow-up to the project `maize-yield-optimization`. Evergreen ran an on-farm Urea trial over three seasons (21A, 22A and 22B). Each farmer split one maize field into four plots, and each plot got one of four Urea rate-and-timing treatments (A to D, section 5). The first project found:
 
 * **100 kg/ha of Urea, all at V6 (treatment D)** gave the most maize: **+0.55 t/ha (95% CI 0.34 to 0.75)** over the current 50 kg/ha at V6. *[P1 README §The key result]*
-* D ranked first in all four mega-environments, so Evergreen now gives **one recommendation everywhere**. *[P1 Report §4.2]*
+* Treatment D ranked first in all four mega-environments, so Evergreen now gives **one recommendation everywhere**. *[P1 Report §4.2]*
 * It paid: every franc spent on the extra Urea returned **3.4 francs** of maize at 2022 prices. *[P1 README §At a glance]*
 
 That recommendation is sound on average. But the first project also left three questions open:
@@ -118,11 +118,11 @@ Measured in notebook 01 before the feature sets were fixed:
 
 | Question | Why it matters | Answer |
 |---|---|---|
-| Does any field appear in more than one season? | If not, each field contributes one season only, and season and field effects cannot be separated within a field | No: every field appears in one season only *[NB01 §1]* |
-| Exactly which seasons lack `slope_pos`, `soil_depth` and `rockness`, and how many fields would the extended feature set lose? | Sets the cost of decision D1 | Not recorded in 22B and partly missing in 22A; the extended set keeps 170 of 397 fields, none from 22B *[NB01 §2]* |
-| How are fields spread across the `fert_rank` levels? | A very small "less than medium" group can't stand alone and may need merging (decision D2) | "Less than medium" is rare and is merged with "medium" *[NB01 §3]* |
-| Which `soil_color` categories are rare? | Tiny categories distort distance measures and may need merging on agronomic grounds (decision D2) | Black (more), brown, grey and yellowish; merged by colour family *[NB01 §3]* |
-| How much do agro-zones overlap across mega-environments? | Sets how much `agzone` would duplicate `meg_env` (decision D3) | Strongly associated but not identical (ARI 0.46, Cramér's V 0.79) *[NB01 §4]* |
+| Does any field appear in more than one season? | If not, each field contributes one season only, and season and field effects cannot be separated within a field | No: every field appears in one season only *[Notebook 1 §1]* |
+| Exactly which seasons lack `slope_pos`, `soil_depth` and `rockness`, and how many fields would the extended feature set lose? | Sets the cost of decision D1 | Not recorded in 22B and partly missing in 22A; the extended set keeps 170 of 397 fields, none from 22B *[Notebook 1 §2]* |
+| How are fields spread across the `fert_rank` levels? | A very small "less than medium" group can't stand alone and may need merging (decision D2) | "Less than medium" is rare and is merged with "medium" *[Notebook 1 §3]* |
+| Which `soil_color` categories are rare? | Tiny categories distort distance measures and may need merging on agronomic grounds (decision D2) | Black (more), brown, grey and yellowish; merged by colour family *[Notebook 1 §3]* |
+| How much do agro-zones overlap across mega-environments? | Sets how much `agzone` would duplicate `meg_env` (decision D3) | Strongly associated but not identical (ARI 0.46, Cramér's V 0.79) *[Notebook 1 §4]* |
 
 ## 6. Stakeholders
 
@@ -164,13 +164,13 @@ Measured in notebook 01 before the feature sets were fixed:
 
 **Gate after phase 3:** if no stable typology emerges (Jaccard < 0.6 for every candidate), objective 2 continues using mega-environment and the measured field variables directly. The report will state that clustering did not add value.
 
-**Gate outcome: passed.** k-prototypes k = 3 is stable (weakest type 0.98), holds for the 22B hold-out (ARI 1.00) and is not agro-zone in disguise (ARI 0.18). Its three types are defined by the farmer's fertility rating and altitude. It goes to phase 4 with mega-environment and agro-zone as comparators *[NB03 §6, Findings]*.
+**Gate outcome: passed.** k-prototypes k = 3 is stable (weakest type 0.98), holds for the 22B hold-out (ARI 1.00) and is not agro-zone in disguise (ARI 0.18). Its three types are defined by the farmer's fertility rating and altitude. It goes to phase 4 with mega-environment and agro-zone as comparators *[Notebook 3 §6, Findings]*.
 
-**Phase 4 result.** No credible evidence that the response to Urea differs between field types. The main test is p = 0.047 with the flagged 55 t/ha plot and p = 0.385 without it. D adds 0.49–0.59 t/ha in every type, and no grouping's interaction is worth its parameters *[NB04 Findings]*. Comparing groupings now uses the AIC gain from the interaction rather than whole-model AIC, a change made before write-up and explained in notebook 04.
+**Phase 4 result.** No credible evidence that the response to Urea differs between field types. The main test is p = 0.047 with the flagged 55 t/ha plot and p = 0.385 without it. D adds 0.49–0.59 t/ha in every type, and no grouping's interaction is worth its parameters *[Notebook 4 Findings]*. Comparing groupings now uses the AIC gain from the interaction rather than whole-model AIC, a change made before write-up and explained in notebook 04.
 
-**Phase 5 result.** The trial can detect about 0.49 t/ha of extra gain from D in the smallest field type (80% power, 3% false-positive rate). The field-level causal forest fails its method check at +1.0 t/ha (it passes from +1.5 t/ha), so its real-data result is uninformative, as rule 6 requires; its predictions point the wrong way on held-out fields. Two changes are explained in notebook 05. The power repetitions shuffle field-type labels instead of resampling fields, because resampling gave a 37% false-positive rate. SHAP uses a model-agnostic explainer, because econml's built-in values did not reconstruct the predictions *[NB05]*.
+**Phase 5 result.** The trial can detect about 0.49 t/ha of extra gain from D in the smallest field type (80% power, 3% false-positive rate). The field-level causal forest fails its method check at +1.0 t/ha (it passes from +1.5 t/ha), so its real-data result is uninformative, as rule 6 requires; its predictions point the wrong way on held-out fields. Two changes are explained in notebook 05. The power repetitions shuffle field-type labels instead of resampling fields, because resampling gave a 37% false-positive rate. SHAP uses a model-agnostic explainer, because econml's built-in values did not reconstruct the predictions *[Notebook 5]*.
 
-**Phases 6–7 result.** Decision D4: targeting by field type is not worth it. Targeted rules earn 9–10% less out of sample, and 100 kg/ha at V6 has a value-cost ratio of 3.4 or more in every type at current prices *[NB06]*. A two-question rule (altitude and the farmer's fertility rating) places 99.5% of fields in their type. The offline decision tool leads with the single recommendation and checks it at the officer's own prices *[NB07]*. Remaining deliverables: the analysis report and the client deck.
+**Phases 6–7 result.** Decision D4: targeting by field type is not worth it. Targeted rules earn 9–10% less out of sample, and 100 kg/ha at V6 has a value-cost ratio of 3.4 or more in every type at current prices *[Notebook 6]*. A two-question rule (altitude and the farmer's fertility rating) places 99.5% of fields in their type. The offline decision tool leads with the single recommendation and checks it at the officer's own prices *[Notebook 7]*. Remaining deliverables: the analysis report and the client deck.
 
 ## 9. Assumptions
 
@@ -198,10 +198,10 @@ Measured in notebook 01 before the feature sets were fixed:
 
 | # | Item | Owner | When / status |
 |---|---|---|---|
-| D1 | Cluster on the core feature set (all seasons) or the extended set (more detail, fewer fields)? | Analyst, agronomists | **Decided:** core set is the main set; extended set is a sensitivity check *[NB01 §2]* |
-| D2 | Approve category merges for `soil_color`, `fert_rank` and the other categorical features | Agronomists | **Proposed**, awaiting sign-off; lower-slope positions stay rare and are referred to the agronomists *[NB01 §3]* |
-| D3 | Include `agzone` in clustering, or keep it only for comparison? | Analyst, R&D lead | **Decided:** included (ARI below the 0.5 cut-off) *[NB01 §4]*. Notebook 02 found that with agro-zone, PAM's types largely reproduce the agro-zones; without it, they follow soil colour *[NB02 §7]*. Notebook 03 compares the shortlist with agro-zone itself as the grouping |
-| D4 | What extra gain makes targeted advice worth the added complexity? (proposed: ≥ 10% higher net benefit, or a VCR below 2 for some type under the uniform rule) | R&D lead | **Decided: not worth it.** Out of sample, targeted rules earn 9–10% *less* than D everywhere, and D's VCR is 3.4 or more in every type at current prices *[NB06 §4]* |
+| D1 | Cluster on the core feature set (all seasons) or the extended set (more detail, fewer fields)? | Analyst, agronomists | **Decided:** core set is the main set; extended set is a sensitivity check *[Notebook 1 §2]* |
+| D2 | Approve category merges for `soil_color`, `fert_rank` and the other categorical features | Agronomists | **Proposed**, awaiting sign-off; lower-slope positions stay rare and are referred to the agronomists *[Notebook 1 §3]* |
+| D3 | Include `agzone` in clustering, or keep it only for comparison? | Analyst, R&D lead | **Decided:** included (ARI below the 0.5 cut-off) *[Notebook 1 §4]*. Notebook 02 found that with agro-zone, PAM's types largely reproduce the agro-zones; without it, they follow soil colour *[Notebook 2 §7]*. Notebook 03 compares the shortlist with agro-zone itself as the grouping |
+| D4 | What extra gain makes targeted advice worth the added complexity? (proposed: ≥ 10% higher net benefit, or a VCR below 2 for some type under the uniform rule) | R&D lead | **Decided: not worth it.** Out of sample, targeted rules earn 9–10% *less* than D everywhere, and D's VCR is 3.4 or more in every type at current prices *[Notebook 6 §4]* |
 | O1 | Confirm which field variables enumerators can reliably collect every season | Field / M&E team | Phase 1 |
 | O2 | Run CHIRPS and SoilGrids enrichment on the real data (carried over from project 1) | Analyst | Phase 1 |
 
